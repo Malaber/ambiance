@@ -1,22 +1,28 @@
-"""Run SwiftPM XCTest and enforce line coverage on portable product sources."""
-from pathlib import Path
+"""Enforce 99% line coverage from SwiftPM's cross-platform LLVM JSON export."""
 import json
+from pathlib import Path
 import shutil
 import subprocess as sp
 
 build = Path("build/coverage")
 build.mkdir(exist_ok=True, parents=True)
-sp.run(["swift", "test", "--package-path", "app", "--enable-code-coverage"], check=True)
-profile = max(Path("app/.build").rglob("default.profdata"), key=lambda p:p.stat().st_mtime)
-binary = next(p for p in profile.parent.parent.rglob("*Tests*") if p.is_file() and
-              (p.name.endswith(".xctest") or p.parent.name == "MacOS" and p.name.endswith("Tests")))
-tool = ["llvm-cov"] if shutil.which("llvm-cov") else ["xcrun", "llvm-cov"]
-args = [binary, "-instr-profile", profile, "-ignore-filename-regex=(/Tests/|/.build/)"]
-for kind, filename, flags in [("report","summary.txt",[]), ("export","coverage.json",[]),
-                              ("export","coverage.lcov",["-format=lcov"])]:
-    with (build/filename).open("wb") as stream:
-        sp.run([*tool, kind, *args, *flags], stdout=stream, check=True)
-print((build/"summary.txt").read_text())
-totals = json.loads((build/"coverage.json").read_text())["data"][0]["totals"]["lines"]
-if not totals["count"] or totals["percent"] < 99:
+command = ["swift", "test", "--package-path", "app"]
+sp.run([*command, "--enable-code-coverage"], check=True)
+report = Path(sp.check_output([*command, "--show-codecov-path"], text=True).strip())
+shutil.copyfile(report, build/"coverage.json")
+files = json.loads(report.read_text())["data"][0]["files"]
+sources = Path("app/Sources/AmbianceCore").resolve()
+rows = {Path(f["filename"]).resolve(): f["summary"]["lines"] for f in files
+        if Path(f["filename"]).resolve().is_relative_to(sources)}
+missing = set(sources.rglob("*.swift")) - rows.keys()
+if not rows or missing:
+    raise SystemExit(f"Incomplete AmbianceCore coverage report. Missing {missing}")
+total = sum(r["count"] for r in rows.values())
+covered = sum(r["covered"] for r in rows.values())
+if not total:
+    raise SystemExit("Empty coverage report")
+summary = f"AmbianceCore line coverage {covered}/{total} ({covered/total:.2%})"
+print(summary)
+(build/"summary.txt").write_text(summary+"\n")
+if covered / total < .99:
     raise SystemExit("AmbianceCore needs 99% line coverage")

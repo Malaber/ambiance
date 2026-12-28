@@ -14,19 +14,32 @@ protocol MediaLibrary: AnyObject {
 }
 
 final class ManagedLibrary: MediaLibrary {
-    private let manager = AssetPackManager.shared
+    // AssetPackManager.shared traps when a development build lacks group access.
+    // Keep bundled playback operational even if the group cannot be mounted.
+    private let manager: AssetPackManager?
+
+    init() {
+        guard let group = Bundle.main.object(forInfoDictionaryKey: "BAAppGroupID") as? String,
+              FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) != nil else {
+            manager = nil
+            return
+        }
+        manager = .shared
+    }
 
     func local(_ scene: AmbienceScene) -> URL? {
         guard let id = scene.pack else { return Bundle.main.url(forResource: scene.path, withExtension: nil) }
-        guard manager.assetPackIsAvailableLocally(withID: id) else { return nil }
+        guard let manager, manager.assetPackIsAvailableLocally(withID: id) else { return nil }
         return try? manager.url(for: FilePath(scene.path))
     }
 
     func transferring(_ id: String) async -> Bool {
-        await manager.localStatus(ofAssetPackWithID: id).contains(.downloading)
+        guard let manager else { return false }
+        return await manager.localStatus(ofAssetPackWithID: id).contains(.downloading)
     }
 
     func listen(_ id: String, onChange: @escaping (Transfer, Progress?) -> Void) -> Task<Void, Never> {
+        guard let manager else { return Task {} }
         let updates = manager.statusUpdates(forAssetPackWithID: id)
         return Task {
             for await status in updates {
@@ -45,6 +58,7 @@ final class ManagedLibrary: MediaLibrary {
     }
 
     func download(_ id: String) async throws {
+        guard let manager else { throw CocoaError(.fileReadNoPermission) }
         guard let pack = try await manager.manifest.assetPack(withID: id) else {
             throw CocoaError(.fileNoSuchFile)
         }
@@ -53,6 +67,7 @@ final class ManagedLibrary: MediaLibrary {
     }
 
     func remove(_ id: String) async throws {
+        guard let manager else { throw CocoaError(.fileWriteNoPermission) }
         try await manager.remove(assetPackWithID: id)
     }
 }
@@ -87,7 +102,7 @@ final class LibraryStore {
     @ObservationIgnored private var listeners = [String: Task<Void, Never>]()
 
     init() {
-        var provider: any MediaLibrary = ManagedLibrary()
+        var provider: (any MediaLibrary)?
         var storage = UserDefaults.standard
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
@@ -97,7 +112,7 @@ final class LibraryStore {
         }
         #endif
         defaults = storage
-        library = provider
+        library = provider ?? ManagedLibrary()
         preferences = .restore(storage.data(forKey: "preferences"))
         let data = Bundle.main.url(forResource: "catalog", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         scenes = (try? AmbienceScene.catalog(data ?? Data())) ?? []
