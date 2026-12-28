@@ -1,0 +1,76 @@
+"""Invoke entry points for local work and pull request validation."""
+import os
+from pathlib import Path
+import subprocess as sp
+import sys
+from invoke import task
+
+platforms = ("tvOS", "iOS", "macOS")
+build_dir = Path("build")
+build_dir.mkdir(exist_ok=True)
+
+
+def run(*args, **kwargs):
+    sp.run(args, check=True, **kwargs)
+
+
+@task
+def generate(c):
+    run("xcodegen", "generate", "--spec", "app/project.yml")
+
+
+@task
+def core(c):
+    run(sys.executable, "scripts/coverage.py")
+
+
+@task
+def catalog(c):
+    run(sys.executable, "scripts/catalog.py")
+
+
+@task
+def package(c, render=False):
+    if render:
+        run(sys.executable, "scripts/render.py")
+    run(sys.executable, "scripts/catalog.py", "--package")
+
+
+def xcode(platform, destination, *args):
+    if platform not in platforms:
+        raise ValueError(platform)
+    run("xcodebuild", "-project", "app/Ambiance.xcodeproj", "-scheme", "Ambiance_"+platform,
+        "-derivedDataPath", "build/Derived", "-destination", destination, *args,
+        env={**os.environ, "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"})
+
+
+@task(pre=[generate])
+def build(c, platform="all"):
+    for target in platforms if platform == "all" else (platform,):
+        xcode(target, "generic/platform="+target, "CODE_SIGNING_ALLOWED=NO", "build")
+
+
+@task(pre=[generate])
+def ui(c, platform="tvOS", destination=None):
+    target = destination or {
+        "tvOS": "platform=tvOS Simulator,name=Apple TV 4K (3rd generation),OS=27.0",
+        "iOS": "platform=iOS Simulator,name=iPhone Duo,OS=27.1",
+        "macOS": "platform=macOS",
+    }[platform]
+    signing = (["CODE_SIGN_IDENTITY=-", "CODE_SIGN_ENTITLEMENTS=", "CODE_SIGN_STYLE=Manual"]
+               if platform == "macOS" else ["CODE_SIGNING_ALLOWED=NO"])
+    xcode(platform, target, *signing, "-parallel-testing-enabled", "NO", "test")
+
+
+@task
+def loops(c):
+    run("ffmpeg", "-v", "error", "-y", "-i", "app/Resources/northern-lake.mp4",
+        "-t", "0.8", "-vf", "scale=480:270", "-c:v", "libx264", "-c:a", "aac", "build/short.mp4")
+    run("swiftc", "-parse-as-library", "scripts/LoopCheck.swift", "-o", "build/loop-check")
+    run("build/loop-check", "build/short.mp4")
+
+
+@task(pre=[catalog, generate])
+def testflight(c, build_number, upload=False):
+    """Prepare a signed TV archive. Pass --upload only after pack approval for testing."""
+    run(sys.executable, "scripts/release.py", str(build_number), *(["--upload"] if upload else []))
