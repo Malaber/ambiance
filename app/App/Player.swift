@@ -36,6 +36,7 @@ struct Player: View {
                     .buttonStyle(.plain)
                     .focused($focus, equals: "surface")
                     .accessibilityLabel("Show controls")
+                    .onMoveCommand { _ in reveal() }
                 }
                 #else
                 Color.clear.contentShape(Rectangle()).onTapGesture { reveal() }
@@ -61,7 +62,6 @@ struct Player: View {
         #if os(tvOS)
         .onPlayPauseCommand { session.toggle(); reveal() }
         .onExitCommand { session.close() }
-        .onMoveCommand { _ in reveal() }
         #elseif os(macOS)
         .onKeyPress(.space) { session.toggle(); reveal(); return .handled }
         .onExitCommand {

@@ -30,7 +30,7 @@ targets:
     sources: [Downloader]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).downloader.${platform}
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).downloader-${platform}
         CODE_SIGN_ENTITLEMENTS: Group.entitlements
         INFOPLIST_FILE: Extension.plist
         SKIP_INSTALL: YES
