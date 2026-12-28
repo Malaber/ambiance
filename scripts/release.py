@@ -38,6 +38,8 @@ def verify(app):
     info = plistlib.loads((app/"Info.plist").read_bytes())
     extension = app/"Extensions/Downloader.appex"
     ext = plistlib.loads((extension/"Info.plist").read_bytes())
+    if not ext.get("CFBundleDisplayName") or "arm64" not in ext.get("UIRequiredDeviceCapabilities", []):
+        raise ValueError("Missing TV downloader display name or required arm64 capability")
     if (info["BAAppGroupID"] != group or info["BAHasManagedAssetPacks"] is not True or
         info["BAUsesAppleHosting"] is not True or info["ITSAppUsesNonExemptEncryption"] is not False or
         ext["EXAppExtensionAttributes"]["EXExtensionPointIdentifier"] !=
