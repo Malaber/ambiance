@@ -1,0 +1,23 @@
+[
+  {
+    "id": "northern-lake",
+    "category": "night",
+    "title": "northern.title",
+    "detail": "northern.detail",
+    "poster": "northern-lake.jpg",
+    "path": "northern-lake.mp4",
+    "duration": 16.0,
+    "bytes": 4898635
+  },
+  {
+    "id": "gentle-rain",
+    "category": "rain",
+    "title": "rain.title",
+    "detail": "rain.detail",
+    "poster": "gentle-rain.jpg",
+    "path": "Scenes/gentle-rain/loop.mp4",
+    "pack": "GentleRain",
+    "duration": 48.0,
+    "bytes": 20297946
+  }
+]
