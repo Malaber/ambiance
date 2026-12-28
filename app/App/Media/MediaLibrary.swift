@@ -105,7 +105,8 @@ final class LibraryStore {
         var provider: (any MediaLibrary)?
         var storage = UserDefaults.standard
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing") ||
+            ProcessInfo.processInfo.environment["AMBIANCE_UI_TESTING"] == "1" {
             provider = FixtureLibrary()
             storage = UserDefaults(suiteName: "AmbianceTests") ?? .standard
             storage.removeObject(forKey: "preferences")

@@ -6,7 +6,12 @@ final class SceneTests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+        #if os(macOS)
+        app.launchEnvironment["AMBIANCE_UI_TESTING"] = "1"
+        app.launchArguments = ["-ApplePersistenceIgnoreState", "YES", "-AppleLanguages", "(en)"]
+        #else
         app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)"]
+        #endif
         app.launch()
     }
 
