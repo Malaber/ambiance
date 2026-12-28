@@ -1,0 +1,70 @@
+name: Ambiance
+options:
+  minimumXcodeGenVersion: 2.46.0
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "27.0"
+    tvOS: "27.0"
+    macOS: "27.0"
+packages:
+  AmbianceCore:
+    path: .
+settings:
+  base:
+    DEVELOPMENT_TEAM: VWKG94374J
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: YES
+    APP_ID: de.malaber.ambiance
+    APP_GROUP: group.$(APP_ID)
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SUPPORTS_MACCATALYST: NO
+    "ENABLE_APP_SANDBOX[sdk=macosx*]": YES
+targets:
+  Downloader:
+    type: extensionkit-extension
+    platform: [tvOS, iOS, macOS]
+    sources: [Downloader]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).downloader.${platform}
+        CODE_SIGN_ENTITLEMENTS: Group.entitlements
+        INFOPLIST_FILE: Extension.plist
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+  Ambiance:
+    type: application
+    platform: [tvOS, iOS, macOS]
+    sources: [App, Resources, Assets.xcassets]
+    dependencies:
+      - package: AmbianceCore
+      - target: Downloader_${platform}
+        embed: true
+    settings:
+      base:
+        PRODUCT_NAME: Ambiance
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        CODE_SIGN_ENTITLEMENTS: Group.entitlements
+        INFOPLIST_FILE: App.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Ambiance
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.entertainment
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        "ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletv*]": Brand
+    scheme:
+      testTargets: ["AmbianceUITests_${platform}"]
+  AmbianceUITests:
+    type: bundle.ui-testing
+    platform: [tvOS, iOS, macOS]
+    sources: [UITests]
+    dependencies:
+      - target: Ambiance_${platform}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        TEST_TARGET_NAME: Ambiance_${platform}
