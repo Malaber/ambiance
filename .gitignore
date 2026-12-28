@@ -1,0 +1,14 @@
+.DS_Store
+.venv/
+__pycache__/
+.build/
+.swiftpm/
+*.xcodeproj/
+build/
+*.xcarchive/
+*.xcresult/
+*.aar
+*.ipa
+*.p8
+*.p12
+content/masters/
