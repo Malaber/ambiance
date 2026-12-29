@@ -75,6 +75,26 @@ final class SceneTests: XCTestCase {
 
     #if !os(tvOS)
     #if os(iOS)
+    func testFitPlaybackInLandscape() {
+        app.buttons["gallery.settings"].tap()
+        app.buttons["settings.framing"].tap()
+        app.buttons["Fit original aspect ratio"].tap()
+        app.buttons["Done"].tap()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        activate("scene.northern-lake")
+        let playPause = app.buttons["player.toggle"]
+        XCTAssertTrue(playPause.waitForExistence(timeout: 12))
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        XCTAssertGreaterThan(playPause.frame.midY, app.frame.midY)
+        XCTAssertTrue(app.frame.contains(playPause.frame))
+        activate("player.toggle")
+        activate("player.mute")
+        XCTAssertEqual(app.buttons["player.mute"].label, "Unmute")
+        activate("player.close")
+    }
+
     func testSearchAndShuffleSettings() {
         app.buttons["gallery.settings"].tap()
         let shuffle = app.switches["settings.shuffle"]
