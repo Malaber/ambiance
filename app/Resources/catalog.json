@@ -7,7 +7,13 @@
     "poster": "northern-lake.jpg",
     "path": "northern-lake.mp4",
     "duration": 16.0,
-    "bytes": 4963359
+    "bytes": 4963359,
+    "subjects": [
+      "Aurora",
+      "Lakes",
+      "Night"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "gentle-rain",
@@ -18,26 +24,38 @@
     "path": "Scenes/gentle-rain/loop.mp4",
     "pack": "GentleRain",
     "duration": 48.0,
-    "bytes": 20297946
+    "bytes": 20297946,
+    "subjects": [
+      "Rain",
+      "Mountains",
+      "Water"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "alaskan-aurora",
     "category": "night",
     "title": "Alaskan Aurora",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "alaskan-aurora.jpg",
     "path": "NASA-Alaskan-Aurora-4K-loop.mp4",
     "pack": "AmbianceReviewAlaskanAurora",
     "duration": 60,
     "bytes": 6425527,
-    "credits": "Video · NASA Scientific Visualization Studio · US public domain"
+    "credits": "Video · NASA Scientific Visualization Studio · US public domain",
+    "subjects": [
+      "Aurora",
+      "Night"
+    ],
+    "origin": "Captured",
+    "rate": 0.25
   },
   {
     "id": "alder-hearth",
     "category": "fire",
     "title": "Alder Hearth",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "alder-hearth.jpg",
     "path": "Alder Hearth AA - 12s.mp4",
     "pack": "AmbianceReviewAlderHearth",
     "duration": 60,
@@ -65,14 +83,19 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Hearth embers.wav"
     },
-    "credits": "Video · Ambiance · original\nSound · Dma62 · CC0"
+    "credits": "Video · Ambiance · original\nSound · Dma62 · CC0",
+    "subjects": [
+      "Fire",
+      "Indoors"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "athirapally-falls",
     "category": "water",
     "title": "Athirapally Falls",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "athirapally-falls.jpg",
     "path": "Athirapally-Falls-4K-Loop.mp4",
     "pack": "AmbianceReviewAthirapallyFalls",
     "duration": 60,
@@ -81,14 +104,20 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Trickling water.wav"
     },
-    "credits": "Video · Shyamal · CC0\nSound · Siddharth Patil · CC0"
+    "credits": "Video · Shyamal · CC0\nSound · Siddharth Patil · CC0",
+    "subjects": [
+      "Water",
+      "Waterfalls",
+      "Trees"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "autumn-river",
     "category": "water",
     "title": "Autumn River",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "autumn-river.jpg",
     "path": "Autumn-River-4K-Loop.mp4",
     "pack": "AmbianceReviewAutumnRiver",
     "duration": 60,
@@ -97,14 +126,20 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Trickling water.wav"
     },
-    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · Siddharth Patil · CC0"
+    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · Siddharth Patil · CC0",
+    "subjects": [
+      "Water",
+      "Rivers",
+      "Trees"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "autumn-treetops",
     "category": "forest",
     "title": "Autumn Treetops",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "autumn-treetops.jpg",
     "path": "Autumn-Treetops-Wispy-Clouds-4K-Loop.mp4",
     "pack": "AmbianceReviewAutumnTreetops",
     "duration": 60,
@@ -113,14 +148,19 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Woodland air.wav"
     },
-    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · dbspin · CC0"
+    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · dbspin · CC0",
+    "subjects": [
+      "Trees",
+      "Clouds"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "autumn-treetops-graph",
     "category": "forest",
     "title": "Autumn Treetops Variations",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "autumn-treetops-graph.jpg",
     "path": "Autumn-Treetops-AB-4K.mp4",
     "pack": "AmbianceReviewAutumnTreetopsGraph",
     "duration": 60,
@@ -144,26 +184,37 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Woodland air.wav"
     },
-    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · dbspin · CC0"
+    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · dbspin · CC0",
+    "subjects": [
+      "Trees",
+      "Clouds"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "beeswax-at-dusk",
     "category": "fire",
     "title": "Beeswax at Dusk",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "beeswax-at-dusk.jpg",
     "path": "Beeswax-at-Dusk.mp4",
     "pack": "AmbianceReviewBeeswaxAtDusk",
     "duration": 60,
     "bytes": 11847019,
-    "credits": "Video · Ambiance · original"
+    "credits": "Video · Ambiance · original",
+    "subjects": [
+      "Fire",
+      "Indoors",
+      "Night"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "delaneys-falls",
     "category": "water",
     "title": "Delaneys Falls",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "delaneys-falls.jpg",
     "path": "Delaneys-Falls-4K-loop.mp4",
     "pack": "AmbianceReviewDelaneysFalls",
     "duration": 60,
@@ -172,26 +223,37 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Trickling water.wav"
     },
-    "credits": "Video · Psypherium · CC0\nSound · Siddharth Patil · CC0"
+    "credits": "Video · Psypherium · CC0\nSound · Siddharth Patil · CC0",
+    "subjects": [
+      "Water",
+      "Waterfalls",
+      "Trees"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "earth-daylight-pass",
     "category": "night",
     "title": "Earth Daylight Pass",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "earth-daylight-pass.jpg",
     "path": "Earth-Daylight-Pass-4K-Loop.mp4",
     "pack": "AmbianceReviewEarthDaylightPass",
     "duration": 60,
     "bytes": 26953531,
-    "credits": "Video · NOAA National Environmental Satellite, Data, and Information Service · US public domain"
+    "credits": "Video · NOAA National Environmental Satellite, Data, and Information Service · US public domain",
+    "subjects": [
+      "Space",
+      "Clouds"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "ember-hearth",
     "category": "fire",
     "title": "Ember Hearth",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "ember-hearth.jpg",
     "path": "Ember-Hearth.mp4",
     "pack": "AmbianceReviewEmberHearth",
     "duration": 60,
@@ -210,14 +272,19 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Hearth embers.wav"
     },
-    "credits": "Video · Ambiance · original\nSound · Dma62 · CC0"
+    "credits": "Video · Ambiance · original\nSound · Dma62 · CC0",
+    "subjects": [
+      "Fire",
+      "Indoors"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "geroldsau-black-forest",
     "category": "water",
     "title": "Geroldsau Black Forest",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "geroldsau-black-forest.jpg",
     "path": "Geroldsau-Black-Forest-4K-loop.mp4",
     "pack": "AmbianceReviewGeroldsauBlackForest",
     "duration": 60,
@@ -226,14 +293,20 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Trickling water.wav"
     },
-    "credits": "Video · Leonhard Lenz (GPSLeo) · CC0\nSound · Siddharth Patil · CC0"
+    "credits": "Video · Leonhard Lenz (GPSLeo) · CC0\nSound · Siddharth Patil · CC0",
+    "subjects": [
+      "Water",
+      "Waterfalls",
+      "Trees"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "geroldsau-graph",
     "category": "water",
     "title": "Geroldsau Waterfall Variations",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "geroldsau-graph.jpg",
     "path": "Geroldsau-A-to-A-53s.mp4",
     "pack": "AmbianceReviewGeroldsauGraph",
     "duration": 60,
@@ -260,14 +333,20 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Trickling water.wav"
     },
-    "credits": "Video · Leonhard Lenz (GPSLeo) · CC0\nSound · Siddharth Patil · CC0"
+    "credits": "Video · Leonhard Lenz (GPSLeo) · CC0\nSound · Siddharth Patil · CC0",
+    "subjects": [
+      "Water",
+      "Waterfalls",
+      "Trees"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "guide-falls",
     "category": "water",
     "title": "Guide Falls",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "guide-falls.jpg",
     "path": "Guide-Falls-4K-Loop.mp4",
     "pack": "AmbianceReviewGuideFalls",
     "duration": 60,
@@ -276,14 +355,19 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Trickling water.wav"
     },
-    "credits": "Video · Alistair Findlay · CC0\nSound · Siddharth Patil · CC0"
+    "credits": "Video · Alistair Findlay · CC0\nSound · Siddharth Patil · CC0",
+    "subjects": [
+      "Water",
+      "Waterfalls"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "headland-afterglow",
     "category": "ocean",
     "title": "Headland Afterglow",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "headland-afterglow.jpg",
     "path": "Headland-Afterglow.mp4",
     "pack": "AmbianceReviewHeadlandAfterglow",
     "duration": 60,
@@ -292,50 +376,74 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Ocean wash.wav"
     },
-    "credits": "Video · Ambiance · original\nSound · Anthropic42 · worldwide public domain"
+    "credits": "Video · Ambiance · original\nSound · Anthropic42 · worldwide public domain",
+    "subjects": [
+      "Water",
+      "Ocean",
+      "Night"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "kilauea-night-lava",
     "category": "fire",
     "title": "Kilauea Night Lava",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "kilauea-night-lava.jpg",
     "path": "Kilauea-Night-Lava-4K-Loop.mp4",
     "pack": "AmbianceReviewKilaueaNightLava",
     "duration": 60,
     "bytes": 160211387,
-    "credits": "Video · U.S. Geological Survey / Hawaiian Volcano Observatory · US public domain"
+    "credits": "Video · U.S. Geological Survey / Hawaiian Volcano Observatory · US public domain",
+    "subjects": [
+      "Fire",
+      "Volcanoes",
+      "Night"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "moon-phases",
     "category": "night",
     "title": "Moon Phases",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "moon-phases.jpg",
     "path": "NASA-Moon-Phases-4K.mp4",
     "pack": "AmbianceReviewMoonPhases",
     "duration": 60,
     "bytes": 12209630,
-    "credits": "Video · NASA Scientific Visualization Studio / Ernie Wright · US public domain"
+    "credits": "Video · NASA Scientific Visualization Studio / Ernie Wright · US public domain",
+    "subjects": [
+      "Space",
+      "Moon",
+      "Night"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "moonlit-snow-trail",
     "category": "night",
     "title": "Moonlit Snow Trail",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "moonlit-snow-trail.jpg",
     "path": "Moonlit-Snow-Trail.mp4",
     "pack": "AmbianceReviewMoonlitSnowTrail",
     "duration": 60,
     "bytes": 27521749,
-    "credits": "Video · Ambiance · original"
+    "credits": "Video · Ambiance · original",
+    "subjects": [
+      "Snow",
+      "Trees",
+      "Night"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "morning-dew",
     "category": "forest",
     "title": "Morning Dew",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "morning-dew.jpg",
     "path": "Morning-Dew-4K-Loop.mp4",
     "pack": "AmbianceReviewMorningDew",
     "duration": 60,
@@ -344,14 +452,18 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Woodland air.wav"
     },
-    "credits": "Video · Leonhard Lenz · CC0\nSound · dbspin · CC0"
+    "credits": "Video · Leonhard Lenz · CC0\nSound · dbspin · CC0",
+    "subjects": [
+      "Grass"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "morning-dew-extended",
     "category": "forest",
     "title": "Morning Dew Extended",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "morning-dew-extended.jpg",
     "path": "Morning-Dew-Extended-4K-Loop.mp4",
     "pack": "AmbianceReviewMorningDewExtended",
     "duration": 60,
@@ -360,14 +472,18 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Woodland air.wav"
     },
-    "credits": "Video · Leonhard Lenz · CC0\nSound · dbspin · CC0"
+    "credits": "Video · Leonhard Lenz · CC0\nSound · dbspin · CC0",
+    "subjects": [
+      "Grass"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "rain-at-cedar-lake",
     "category": "rain",
     "title": "Rain at Cedar Lake",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "rain-at-cedar-lake.jpg",
     "path": "Rain-at-Cedar-Lake.mp4",
     "pack": "AmbianceReviewRainAtCedarLake",
     "duration": 60,
@@ -376,14 +492,21 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Light outdoor rain.wav"
     },
-    "credits": "Video · Ambiance · original\nSound · kvgarlic · CC0"
+    "credits": "Video · Ambiance · original\nSound · kvgarlic · CC0",
+    "subjects": [
+      "Rain",
+      "Lakes",
+      "Trees",
+      "Water"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "rain-at-the-lodge",
     "category": "rain",
     "title": "Rain at the Lodge",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "rain-at-the-lodge.jpg",
     "path": "Lodge rain AA - 12s.mp4",
     "pack": "AmbianceReviewRainAtTheLodge",
     "duration": 60,
@@ -411,14 +534,20 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Rain on glass.wav"
     },
-    "credits": "Video · Ambiance · original\nSound · Cori Samuel · worldwide public domain"
+    "credits": "Video · Ambiance · original\nSound · Cori Samuel · worldwide public domain",
+    "subjects": [
+      "Rain",
+      "Indoors",
+      "Trees"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "rugged-ocean-coast",
     "category": "ocean",
     "title": "Rugged Ocean Coast",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "rugged-ocean-coast.jpg",
     "path": "Rugged-Ocean-Coast-4K-Loop.mp4",
     "pack": "AmbianceReviewRuggedOceanCoast",
     "duration": 60,
@@ -427,26 +556,37 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Ocean wash.wav"
     },
-    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · Anthropic42 · worldwide public domain"
+    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · Anthropic42 · worldwide public domain",
+    "subjects": [
+      "Ocean",
+      "Water"
+    ],
+    "origin": "Captured"
   },
   {
     "id": "sunken-shoal",
     "category": "water",
     "title": "Sunken Shoal",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "sunken-shoal.jpg",
     "path": "Sunken-Shoal.mp4",
     "pack": "AmbianceReviewSunkenShoal",
     "duration": 60,
     "bytes": 32245906,
-    "credits": "Video · Ambiance · original"
+    "credits": "Video · Ambiance · original",
+    "subjects": [
+      "Ocean",
+      "Water",
+      "Underwater"
+    ],
+    "origin": "Rendered"
   },
   {
     "id": "windowlight-drizzle",
     "category": "rain",
     "title": "Windowlight Drizzle",
     "detail": "Internal preview",
-    "poster": "",
+    "poster": "windowlight-drizzle.jpg",
     "path": "Windowlight-Drizzle.mp4",
     "pack": "AmbianceReviewWindowlightDrizzle",
     "duration": 60,
@@ -468,6 +608,13 @@
       "pack": "AmbianceReviewNaturalSoundBeds",
       "path": "Rain on glass.wav"
     },
-    "credits": "Video · Ambiance · original\nSound · Cori Samuel · worldwide public domain"
+    "credits": "Video · Ambiance · original\nSound · Cori Samuel · worldwide public domain",
+    "subjects": [
+      "Rain",
+      "City",
+      "Indoors",
+      "Night"
+    ],
+    "origin": "Rendered"
   }
 ]

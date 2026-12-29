@@ -63,6 +63,7 @@ review_packs = [s for s in previous.values() if s.get("detail") == "Internal pre
 for row in sorted(yaml.safe_load((root/"scenes.yml").read_text()), key=lambda r: r["order"]):
     item = {key: row[key] for key in ("id", "category", "title", "detail", "poster")}
     name = item["id"]
+    item.update({key: previous.get(name, {})[key] for key in ("subjects", "origin") if key in previous.get(name, {})})
     require(re.fullmatch("[a-z0-9-]+", name), name)
     unique("id", name)
     unique("path", safe(row["poster"]))
@@ -116,6 +117,7 @@ for row in sorted(yaml.safe_load((root/"scenes.yml").read_text()), key=lambda r:
 
 for item in review_packs:
     require(item["pack"].startswith("AmbianceReview") and item["credits"] and item["bytes"] > 0, item["id"])
+    require((dest / safe(item["poster"])).stat().st_size > 0 and item["subjects"] and item["origin"], item["id"])
     unique("id", item["id"])
     unique("pack", item["pack"])
     unique("path", item["path"])

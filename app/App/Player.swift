@@ -8,6 +8,11 @@ struct Player: View {
     @State private var visible = true
     @State private var activity = 0
     @FocusState private var focus: String?
+    #if os(tvOS)
+    private let controlInset = 64.0
+    #else
+    private let controlInset = 36.0
+    #endif
     private var preferences: Preferences { session.store.preferences }
 
     private func reveal() {
@@ -39,22 +44,26 @@ struct Player: View {
                 .accessibilityHidden(true)
                 if fullScreen {
                     if visible {
-                        controls
-                            .frame(maxWidth: regions.controls.width)
+                        Color.clear.frame(width: regions.controls.width, height: regions.controls.height)
+                            .allowsHitTesting(false)
+                            .overlay(alignment: .bottom) {
+                                controls.padding(.bottom, controlInset)
+                            }
                             .position(x: regions.controls.midX, y: regions.controls.midY)
                     } else {
                         #if os(tvOS)
                         Button(action: reveal) {
-                            Color.clear.frame(width: 48, height: 48).contentShape(Rectangle())
+                            Color.clear.frame(width: 48, height: 48)
+                                .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
-                        .focusEffectDisabled()
-                        .focused($focus, equals: "surface")
-                        .accessibilityLabel("Show controls")
-                        .accessibilityIdentifier("player.surface")
-                        .onMoveCommand { _ in reveal() }
-                        .defaultFocus($focus, "surface")
-                        .position(x: regions.controls.midX, y: regions.controls.midY)
+                            .buttonStyle(HiddenPlaybackButtonStyle())
+                            .focused($focus, equals: "surface")
+                            .focusEffectDisabled()
+                            .accessibilityLabel("Show controls")
+                            .accessibilityIdentifier("player.surface")
+                            .onMoveCommand { _ in reveal() }
+                            .defaultFocus($focus, "surface")
+                            .position(x: regions.controls.midX, y: regions.controls.midY)
                         #else
                         Color.clear.contentShape(Rectangle()).onTapGesture { reveal() }
                             .accessibilityAction(named: "Show controls", reveal)
@@ -117,8 +126,8 @@ struct Player: View {
             for region in regions where region.isActive {
                 let frame = region.frame
                 if frame.width > bounds.width * 0.6 && bounds.height - frame.maxY > 115 && frame.minY > 100 {
-                    return (CGRect(x: 0, y: 0, width: bounds.width, height: frame.minY),
-                            CGRect(x: 0, y: frame.maxY, width: bounds.width, height: bounds.height-frame.maxY))
+                    return (bounds, CGRect(x: 0, y: frame.maxY,
+                                           width: bounds.width, height: bounds.height-frame.maxY))
                 }
                 if frame.height > bounds.height * 0.6 && frame.minX > 220 {
                     return (bounds, CGRect(x: 0, y: 0, width: frame.minX, height: bounds.height))
@@ -148,7 +157,8 @@ struct Player: View {
                     control("browse", "Browse scenes", "rectangle.inset.bottomright.filled") {
                         session.isFullScreen = false
                     }
-                    control("shuffle", "Shuffle scenes", session.shuffle ? "shuffle.circle.fill" : "shuffle") {
+                    control("shuffle", session.shuffle ? "Turn shuffle off" : "Turn shuffle on",
+                            session.shuffle ? "shuffle.circle.fill" : "shuffle") {
                         session.toggleShuffle()
                     }
                     .accessibilityValue(session.shuffle ? Text("On") : Text("Off"))
@@ -156,8 +166,9 @@ struct Player: View {
                 control("close", "Close", "xmark") { session.close() }
             }
         }
-        .padding()
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 28))
     }
 
     private func control(_ id: String, _ title: LocalizedStringKey, _ symbol: String,
@@ -169,7 +180,9 @@ struct Player: View {
             Label(title, systemImage: symbol).labelStyle(.iconOnly)
                 .font(.title2).frame(minWidth: 44, minHeight: 44)
         }
-        #if !os(tvOS)
+        #if os(tvOS)
+        .buttonStyle(.borderless)
+        #else
         .buttonStyle(.plain)
         .help(Text(title))
         #endif
@@ -177,3 +190,12 @@ struct Player: View {
         .focused($focus, equals: id)
     }
 }
+
+
+#if os(tvOS)
+private struct HiddenPlaybackButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+    }
+}
+#endif

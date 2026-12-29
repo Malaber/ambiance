@@ -9,6 +9,19 @@ public struct AmbienceScene: Identifiable, Codable, Equatable, Sendable {
     public let next: [String: [String]]?
     public let audio: SoundBed?
     public let credits: String?
+    public let subjects: [String]?
+    public let origin: String?
+    public let rate: Float?
+
+    public var playbackRate: Float { rate ?? 1 }
+
+    public func matches(subject: String?, origin: String?, words: [String], labels: [String]) -> Bool {
+        let tags = subjects ?? [category]
+        guard subject.map(tags.contains) ?? true, origin.map({ $0 == self.origin }) ?? true else { return false }
+        let searchable = ([id, title, detail] + tags + [self.origin, credits].compactMap { $0 } + labels)
+            .joined(separator: " ")
+        return words.allSatisfy { searchable.localizedStandardContains($0) }
+    }
 
     public struct SoundBed: Codable, Equatable, Sendable {
         public let pack: String
@@ -30,6 +43,7 @@ public struct AmbienceScene: Identifiable, Codable, Equatable, Sendable {
         guard !scenes.isEmpty, scenes.allSatisfy({ scene in
             !scene.id.isEmpty && !scene.path.contains("..") && !scene.path.hasPrefix("/") &&
             scene.duration > 0 && scene.bytes > 0 &&
+            (0.25...1).contains(scene.playbackRate) &&
             scene.hasValidClipGraph &&
             ids.insert(scene.id.lowercased()).inserted &&
             paths.insert(scene.path.lowercased()).inserted &&
@@ -45,6 +59,13 @@ public struct Preferences: Codable, Equatable, Sendable {
     public var muted = false
     public var fill = true
     public var keepAwake = true
+    public var shuffleEnabled: Bool?
+    public var shuffleMinutes: Int?
+
+    public var shuffleInterval: Int {
+        guard let shuffleMinutes, [1, 3, 5, 10].contains(shuffleMinutes) else { return 1 }
+        return shuffleMinutes
+    }
     private var version = 1
 
     public init() {}

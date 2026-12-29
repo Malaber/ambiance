@@ -38,6 +38,7 @@ final class SceneTests: XCTestCase {
         XCTAssertTrue(app.buttons["player.toggle"].waitForExistence(timeout: 12))
         #if os(tvOS)
         let toggle = app.buttons["player.toggle"]
+        XCTAssertGreaterThan(toggle.frame.midY, app.frame.maxY * 0.70)
         XCTAssertTrue(toggle.wait(for: \.label, toEqual: "Pause", timeout: 5))
         XCUIRemote.shared.press(.playPause)
         XCTAssertTrue(toggle.wait(for: \.label, toEqual: "Play", timeout: 5))
@@ -62,6 +63,7 @@ final class SceneTests: XCTestCase {
         activate("scene.northern-lake")
         let surface = app.buttons["player.surface"]
         XCTAssertTrue(surface.waitForExistence(timeout: 12))
+        XCTAssertFalse(app.buttons["player.close"].exists)
         let firstFrame = XCUIScreen.main.screenshot().pngRepresentation
         try await Task.sleep(for: .seconds(17))
         XCTAssertTrue(surface.exists)
@@ -72,10 +74,37 @@ final class SceneTests: XCTestCase {
     #endif
 
     #if !os(tvOS)
+    #if os(iOS)
+    func testSearchAndShuffleSettings() {
+        app.buttons["gallery.settings"].tap()
+        let shuffle = app.switches["settings.shuffle"]
+        XCTAssertTrue(shuffle.waitForExistence(timeout: 5))
+        shuffle.coordinate(withNormalizedOffset: CGVector(dx: 0.91, dy: 0.5)).tap()
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "1"), object: shuffle)
+        wait(for: [enabled], timeout: 5)
+        XCTAssertTrue(app.buttons["settings.interval"].exists)
+        app.buttons["Done"].tap()
+
+        app.buttons["gallery.origin"].tap()
+        app.buttons["Captured"].tap()
+        let alaskan = app.buttons["scene.alaskan-aurora"]
+        XCTAssertTrue(alaskan.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["scene.northern-lake"].exists)
+
+        let search = app.textFields["gallery.search"]
+        search.tap()
+        search.typeText("Ocean")
+        XCTAssertTrue(app.buttons["scene.rugged-ocean-coast"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["scene.northern-lake"].exists)
+    }
+    #endif
+
     func testExplicitDownloadDoesNotPlay() {
         let id = "scene.gentle-rain"
         activate(id)
         let play = app.buttons[id]
+        let downloading = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Downloading"), object: play)
+        wait(for: [downloading], timeout: 2)
         XCTAssertTrue(play.wait(for: \.label, toEqual: "Play Gentle Rain", timeout: 5))
         XCTAssertFalse(app.buttons["player.close"].exists)
         activate(id)

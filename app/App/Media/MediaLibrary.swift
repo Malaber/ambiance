@@ -90,7 +90,10 @@ final class FixtureLibrary: MediaLibrary {
     func listen(_ id: String, onChange: @escaping (Transfer, Progress?) -> Void) -> Task<Void, Never> {
         Task {}
     }
-    func download(_ id: String) async throws { available.insert(id) }
+    func download(_ id: String) async throws {
+        try await Task.sleep(for: .seconds(2))
+        available.insert(id)
+    }
     func remove(_ id: String) async throws { available.remove(id) }
 }
 #endif

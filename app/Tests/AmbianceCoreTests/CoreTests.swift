@@ -19,6 +19,14 @@ final class CoreTests: XCTestCase {
         }
     }
 
+    func testSceneSearchCombinesOriginSubjectAndLocalizedTerms() throws {
+        let tagged = lake.replacingOccurrences(of: "{", with: #"{"subjects":["Lakes","Night"],"origin":"Rendered","#)
+        let scene = try XCTUnwrap(AmbienceScene.catalog(Data("[\(tagged)]".utf8)).first)
+        XCTAssertTrue(scene.matches(subject: "Night", origin: "Rendered", words: ["lake", "Polarlicht"], labels: ["Polarlicht"]))
+        XCTAssertFalse(scene.matches(subject: "Night", origin: "Captured", words: [], labels: []))
+        XCTAssertFalse(scene.matches(subject: "Ocean", origin: nil, words: [], labels: []))
+    }
+
     func testPersistence() throws {
         var p = Preferences()
         XCTAssertEqual(Preferences.restore(Data("bad".utf8)), p)

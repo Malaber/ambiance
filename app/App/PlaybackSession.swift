@@ -34,7 +34,7 @@ private final class PlaybackDeck {
     }
 
     func play() {
-        video.play()
+        video.playImmediately(atRate: scene?.playbackRate ?? 1)
         if audioLoop != nil { audio.play() }
     }
 
@@ -65,7 +65,7 @@ final class PlaybackSession {
     private(set) var scene: AmbienceScene?
     private(set) var phase = Phase.idle
     private(set) var ready = false
-    private(set) var shuffle = false
+    var shuffle: Bool { store.preferences.shuffleEnabled == true }
     var isFullScreen = false
     let store = LibraryStore()
 
@@ -85,9 +85,7 @@ final class PlaybackSession {
             isFullScreen = true
             return
         }
-        let wasShuffling = shuffle
         close()
-        shuffle = wasShuffling
         scene = choice
         isFullScreen = true
         used = [choice.id]
@@ -158,18 +156,19 @@ final class PlaybackSession {
     }
 
     func toggleShuffle() {
-        shuffle.toggle()
-        if shuffle {
-            if let scene { used = [scene.id] }
-            scheduleShuffle()
-        } else if phase == .playing {
-            stopShuffleWork()
-        }
+        store.preferences.shuffleEnabled = !shuffle
+    }
+
+    func updateShuffle() {
+        guard phase == .playing else { return }
+        stopShuffleWork()
+        if let scene { used.insert(scene.id) }
+        scheduleShuffle()
     }
 
     private func scheduleShuffle() {
         guard shuffle, phase == .playing else { return }
-        let delay = max(60, min(scene?.duration ?? 60, 180))
+        let delay = Double(store.preferences.shuffleInterval * 60)
         task = Task {
             do {
                 try await Task.sleep(for: .seconds(delay - 12))
@@ -266,7 +265,11 @@ final class PlaybackSession {
         #if !os(macOS)
         do {
             let audioSession = AVAudioSession.sharedInstance()
+            #if os(tvOS)
+            try audioSession.setCategory(.playback, mode: .moviePlayback)
+            #else
             try audioSession.setCategory(.playback, mode: .default)
+            #endif
             try audioSession.setActive(true)
         } catch {
             // An audio-route failure should not take down the video.
@@ -278,8 +281,17 @@ final class PlaybackSession {
                     [weak self] note in
                     let lost = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt ==
                         AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
-                    if lost || note.name == AVAudioSession.didBecomeInactiveNotification {
-                        Task { @MainActor in self?.pause() }
+                    let inactive = note.name == AVAudioSession.didBecomeInactiveNotification
+                    if inactive || lost {
+                        Task { @MainActor in
+                            #if os(tvOS)
+                            if inactive || AVAudioSession.sharedInstance().currentRoute.outputs.isEmpty {
+                                self?.pause()
+                            }
+                            #else
+                            self?.pause()
+                            #endif
+                        }
                     }
                 })
             }
@@ -311,7 +323,6 @@ final class PlaybackSession {
         phase = .idle
         ready = false
         blend = 0
-        shuffle = false
         isFullScreen = false
     }
 }

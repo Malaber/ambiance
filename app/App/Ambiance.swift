@@ -29,6 +29,8 @@ struct Root: View {
         }
         .preferredColorScheme(.dark)
         .onChange(of: session.store.preferences) { session.applyPreferences() }
+        .onChange(of: session.store.preferences.shuffleEnabled) { session.updateShuffle() }
+        .onChange(of: session.store.preferences.shuffleInterval) { session.updateShuffle() }
         .task(id: phase) {
             if phase == .active { await session.store.reconcile() }
             if phase == .background { session.pause() }

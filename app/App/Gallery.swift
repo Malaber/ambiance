@@ -1,4 +1,7 @@
 import AmbianceCore
+#if os(tvOS)
+import AVFoundation
+#endif
 import SwiftUI
 
 struct Gallery: View {
@@ -8,18 +11,26 @@ struct Gallery: View {
     let session: PlaybackSession
     private var store: LibraryStore { session.store }
     @State private var filter = Filter.all
+    @State private var query = ""
+    @State private var subject: String?
+    @State private var origin: String?
+    @State private var settings = false
     @State private var removing: AmbienceScene?
     @FocusState private var focused: String?
     #if os(tvOS)
     private let width = 560.0
     private let spacing = 52.0
     #else
-    private let width = 340.0
+    private let width = 290.0
     private let spacing = 24.0
     #endif
 
     private var filtered: [AmbienceScene] {
-        store.scenes.filter { scene in
+        let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        return store.scenes.filter { scene in
+            let labels = ([scene.title, scene.detail] + (scene.subjects ?? []) + [scene.origin].compactMap { $0 })
+                .map { NSLocalizedString($0, comment: "") }
+            guard scene.matches(subject: subject, origin: origin, words: words, labels: labels) else { return false }
             let state = store.state(scene)
             switch filter {
             case .all: return true
@@ -31,22 +42,27 @@ struct Gallery: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: spacing) {
+            VStack(alignment: .leading, spacing: 24) {
                 HStack {
                     Label("Ambiance", systemImage: "moon.stars.fill")
                         .font(.largeTitle.bold()).foregroundStyle(.white, .mint)
                     Spacer()
-                    Button {
-                        store.preferences.keepAwake.toggle()
-                    } label: {
-                        Label("Keep screen awake", systemImage: store.preferences.keepAwake ? "sun.max.fill" : "moon")
-                            .labelStyle(.iconOnly)
+                    Button { settings = true } label: {
+                        Label("Settings", systemImage: "gearshape")
                     }
-                    .accessibilityValue(store.preferences.keepAwake ? Text("On") : Text("Off"))
-                    .accessibilityIdentifier("awake")
+                    .accessibilityIdentifier("gallery.settings")
+                }
+                TextField("Search scenes", text: $query)
                     #if !os(tvOS)
-                    .help("Keep screen awake")
+                    .textFieldStyle(.roundedBorder)
                     #endif
+                    .frame(maxWidth: width * 1.5)
+                    .accessibilityIdentifier("gallery.search")
+                HStack {
+                    filterMenu("Subject", selection: $subject,
+                               values: Set(store.scenes.flatMap { $0.subjects ?? [] }), id: "subject")
+                    filterMenu("Origin", selection: $origin,
+                               values: Set(store.scenes.compactMap(\.origin)), id: "origin")
                 }
                 Picker("Scenes", selection: $filter) {
                     ForEach(Filter.allCases, id: \.self) { value in
@@ -57,9 +73,15 @@ struct Gallery: View {
                 .accessibilityIdentifier("filters")
                 if filtered.isEmpty {
                     ContentUnavailableView {
-                        Label(filter == .favorites ? "No favorites yet" : "No downloads", systemImage: filter == .favorites ? "heart" : "arrow.down.circle")
+                        Label("No matching scenes", systemImage: "magnifyingglass")
                     } description: {
-                        Text(filter == .favorites ? "Choose a heart to save a scene." : "Choose a scene in All to download it.")
+                        if !query.isEmpty || subject != nil || origin != nil {
+                            Button("Clear search and filters") {
+                                query = ""
+                                subject = nil
+                                origin = nil
+                            }
+                        }
                     }
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: spacing)], alignment: .leading, spacing: spacing) {
@@ -71,8 +93,12 @@ struct Gallery: View {
             }
             .padding(spacing)
         }
+        #if os(tvOS)
+        .defaultFocus($focused, "northern-lake")
+        #endif
         .background(LinearGradient(colors: [Color(red: 0.075, green: 0.13, blue: 0.19), .black],
                                    startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea())
+        .sheet(isPresented: $settings) { settingsPanel }
         .confirmationDialog("Remove download?", isPresented: Binding(get: { removing != nil }, set: {
             if !$0 { removing = nil }
         }), presenting: removing) { scene in
@@ -83,6 +109,104 @@ struct Gallery: View {
         }
         .onChange(of: session.scene) { old, new in
             if new == nil { focused = old?.id }
+        }
+    }
+
+    private func filterMenu(_ title: String, selection: Binding<String?>, values: Set<String>,
+                            id: String) -> some View {
+        Menu {
+            Picker(LocalizedStringKey(title), selection: selection) {
+                Text("All").tag(String?.none)
+                ForEach(values.sorted(by: { NSLocalizedString($0, comment: "").localizedCompare(
+                    NSLocalizedString($1, comment: "")) == .orderedAscending }), id: \.self) {
+                    Text(LocalizedStringKey($0)).tag(Optional($0))
+                }
+            }
+        } label: {
+            Label(LocalizedStringKey(selection.wrappedValue ?? title), systemImage: "line.3.horizontal.decrease")
+        }
+        .accessibilityIdentifier("gallery.\(id)")
+    }
+
+    private var settingsPanel: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Toggle("Shuffle downloaded scenes", isOn: Binding(
+                        get: { session.shuffle }, set: { store.preferences.shuffleEnabled = $0 }
+                    ))
+                    .accessibilityIdentifier("settings.shuffle")
+                    Picker("Change scene every", selection: Binding(
+                        get: { store.preferences.shuffleInterval }, set: { store.preferences.shuffleMinutes = $0 }
+                    )) {
+                        Text("1 minute").tag(1)
+                        Text("3 minutes").tag(3)
+                        Text("5 minutes").tag(5)
+                        Text("10 minutes").tag(10)
+                    }
+                    .accessibilityIdentifier("settings.interval")
+                } footer: {
+                    Text("Download at least two scenes to shuffle them.")
+                }
+                Toggle("Keep screen awake", isOn: Binding(
+                    get: { store.preferences.keepAwake }, set: { store.preferences.keepAwake = $0 }
+                ))
+                .accessibilityIdentifier("awake")
+                Picker("Video framing", selection: Binding(
+                    get: { store.preferences.fill }, set: { store.preferences.fill = $0 }
+                )) {
+                    Text("Fill screen").tag(true)
+                    Text("Fit original aspect ratio").tag(false)
+                }
+                .accessibilityIdentifier("settings.framing")
+                Section("Audio") {
+                    Toggle("Mute scene audio", isOn: Binding(
+                        get: { store.preferences.muted }, set: { store.preferences.muted = $0 }
+                    ))
+                    .accessibilityIdentifier("settings.mute")
+                    #if os(tvOS)
+                    let outputs = AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portName)
+                    if !outputs.isEmpty {
+                        LabeledContent("Audio output", value: outputs.joined(separator: ", "))
+                    }
+                    #endif
+                }
+                Button("Done") { settings = false }
+            }
+            .navigationTitle("Settings")
+        }
+    }
+
+    @ViewBuilder private func downloadBadge(_ scene: AmbienceScene, state: MediaState) -> some View {
+        switch state.transfer {
+        case .queued, .downloading(nil):
+            ProgressView()
+                .accessibilityLabel("Downloading")
+                .accessibilityIdentifier("download.progress")
+        case .downloading(let value?):
+            ZStack {
+                Circle().strokeBorder(.white.opacity(0.25), lineWidth: 3)
+                Circle().trim(from: 0, to: min(max(value, 0), 1))
+                    .stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Image(systemName: "arrow.down").font(.caption)
+            }
+            .frame(width: 34, height: 34)
+            .accessibilityLabel("Downloading")
+            .accessibilityValue(Text(value, format: .percent.precision(.fractionLength(0))))
+            .accessibilityIdentifier("download.progress")
+        case .paused:
+            Label("Download paused", systemImage: "pause.circle")
+        case .removing:
+            ProgressView().accessibilityLabel("Removing…")
+        case .idle, .failed:
+            if scene.pack == nil {
+                Label("Included", systemImage: "checkmark.circle.fill")
+            } else if state.playable {
+                Label("Downloaded", systemImage: "checkmark.circle.fill")
+            } else {
+                Label("Download", systemImage: "arrow.down.circle")
+            }
         }
     }
 
@@ -97,11 +221,14 @@ struct Gallery: View {
                 else { store.request(scene) }
             } label: {
                 Poster(scene: scene).aspectRatio(16/9, contentMode: .fit)
-                    .overlay(alignment: .bottomLeading) {
-                        Label(LocalizedStringKey(action), systemImage: state.playable ? "play.fill" : "arrow.down.circle.fill")
-                            .font(.headline).padding(.horizontal).padding(.vertical, 9)
-                            .foregroundStyle(.white).background(.black.opacity(0.7), in: Capsule())
-                            .padding()
+                    .saturation(state.playable ? 1 : 0.72)
+                    .overlay(alignment: .bottomTrailing) {
+                        downloadBadge(scene, state: state)
+                            .font(.callout.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(10)
+                            .background(.black.opacity(0.75), in: Capsule())
+                            .padding(12)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 18))
             }
@@ -113,7 +240,8 @@ struct Gallery: View {
             .focused($focused, equals: scene.id)
             .disabled(!state.playable && (state.transfer.busy || state.local == .unreadable || scene.pack == nil))
             .accessibilityLabel(Text(verbatim: NSLocalizedString(action, comment: "") + " " + NSLocalizedString(scene.title, comment: "")))
-            .accessibilityValue(state.playable ? "" : size)
+            .accessibilityValue(state.transfer.busy ? Text("Downloading") :
+                                    state.playable ? Text(scene.pack == nil ? "Included" : "Downloaded") : Text(size))
             .accessibilityIdentifier("scene.\(scene.id)")
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
@@ -132,7 +260,6 @@ struct Gallery: View {
             }
             if scene.pack != nil {
                 HStack {
-                    if state.playable { Label("Downloaded", systemImage: "checkmark.circle") }
                     Text(size)
                     Spacer()
                     if store.canCancel(scene) { Button("Cancel") { store.cancel(scene) } }
@@ -141,16 +268,10 @@ struct Gallery: View {
                             .accessibilityIdentifier("remove.\(scene.id)")
                     }
                 }.font(.callout)
-            } else {
-                Label("Included", systemImage: "checkmark.circle").font(.callout)
             }
             if state.local == .unreadable { Text("File unreadable. Remove and download again.") }
             switch state.transfer {
-            case .idle: EmptyView()
-            case .downloading(let value): ProgressView(value: value)
-            case .queued: Text("Waiting for download")
-            case .paused: Text("Download paused")
-            case .removing: Text("Removing…")
+            case .idle, .queued, .downloading, .paused, .removing: EmptyView()
             case .failed(let reason): Text(reason).foregroundStyle(.orange)
             }
             Spacer(minLength: 0)
