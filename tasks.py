@@ -70,7 +70,16 @@ def loops(c):
     run("build/loop-check", "build/short.mp4")
 
 
-@task(pre=[catalog, generate])
-def testflight(c, build_number, upload=False):
-    """Prepare a signed TV archive. Pass --upload only after pack approval for testing."""
-    run(sys.executable, "scripts/release.py", str(build_number), *(["--upload"] if upload else []))
+@task
+def testflight(c, build_number, platform=None):
+    """Prepare verified iOS and tvOS IPAs. Use --platform for a local single-platform archive."""
+    catalog(c)
+    generate(c)
+    run(sys.executable, "scripts/release.py", str(build_number),
+        *(["--platform", platform] if platform else []))
+
+
+@task
+def testflight_status(c, directory, preflight=False):
+    """Check a verified pair before manual delivery or report App Store Connect status."""
+    run(sys.executable, "scripts/testflight_status.py", directory, *(["--preflight"] if preflight else []))
