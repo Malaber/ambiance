@@ -7,6 +7,7 @@ import System
 @MainActor
 protocol MediaLibrary: AnyObject {
     func local(_ scene: AmbienceScene) -> URL?
+    func local(_ path: String, in pack: String) -> URL?
     func transferring(_ id: String) async -> Bool
     func listen(_ id: String, onChange: @escaping (Transfer, Progress?) -> Void) -> Task<Void, Never>
     func download(_ id: String) async throws
@@ -29,8 +30,12 @@ final class ManagedLibrary: MediaLibrary {
 
     func local(_ scene: AmbienceScene) -> URL? {
         guard let id = scene.pack else { return Bundle.main.url(forResource: scene.path, withExtension: nil) }
-        guard let manager, manager.assetPackIsAvailableLocally(withID: id) else { return nil }
-        return try? manager.url(for: FilePath(scene.path))
+        return local(scene.path, in: id)
+    }
+
+    func local(_ path: String, in pack: String) -> URL? {
+        guard let manager, manager.assetPackIsAvailableLocally(withID: pack) else { return nil }
+        return try? manager.url(for: FilePath(path))
     }
 
     func transferring(_ id: String) async -> Bool {
@@ -79,6 +84,8 @@ final class FixtureLibrary: MediaLibrary {
         if let pack = scene.pack, !available.contains(pack) { return nil }
         return Bundle.main.url(forResource: "northern-lake", withExtension: "mp4")
     }
+    func local(_ path: String, in pack: String) -> URL? { localFixture }
+    private var localFixture: URL? { Bundle.main.url(forResource: "northern-lake", withExtension: "mp4") }
     func transferring(_ id: String) async -> Bool { false }
     func listen(_ id: String, onChange: @escaping (Transfer, Progress?) -> Void) -> Task<Void, Never> {
         Task {}
@@ -137,6 +144,16 @@ final class LibraryStore {
               let url = verify(scene) ?? verify(scene) else { return nil }
         states[scene.id]?.held = true
         return url
+    }
+
+    func clip(_ path: String, pack: String) -> URL? { library.local(path, in: pack) }
+
+    func sound(_ bed: AmbienceScene.SoundBed) -> URL? { library.local(bed.path, in: bed.pack) }
+
+    func downloadSound(_ bed: AmbienceScene.SoundBed) async -> URL? {
+        if let url = sound(bed) { return url }
+        try? await library.download(bed.pack)
+        return sound(bed)
     }
 
     func release(_ scene: AmbienceScene) { states[scene.id]?.held = false }

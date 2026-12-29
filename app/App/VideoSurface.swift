@@ -3,32 +3,47 @@ import SwiftUI
 
 #if os(macOS)
 struct VideoSurface: NSViewRepresentable {
-    let layer: AVPlayerLayer
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
+    let layers: [AVPlayerLayer]
+
+    final class Surface: NSView {
+        override func layout() {
+            super.layout()
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layer?.sublayers?.forEach { $0.frame = bounds }
+            CATransaction.commit()
+        }
+    }
+
+    func makeNSView(context: Context) -> Surface {
+        let view = Surface()
         view.wantsLayer = true
-        view.layer = layer
+        layers.forEach { view.layer?.addSublayer($0) }
         return view
     }
-    func updateNSView(_ view: NSView, context: Context) {}
+
+    func updateNSView(_ view: Surface, context: Context) {}
 }
 #else
 struct VideoSurface: UIViewRepresentable {
-    let layer: AVPlayerLayer
+    let layers: [AVPlayerLayer]
+
     final class Surface: UIView {
         override func layoutSubviews() {
             super.layoutSubviews()
             CATransaction.begin()
             CATransaction.setDisableActions(true)
-            layer.sublayers?.first?.frame = bounds
+            layer.sublayers?.forEach { $0.frame = bounds }
             CATransaction.commit()
         }
     }
+
     func makeUIView(context: Context) -> Surface {
         let view = Surface()
-        view.layer.addSublayer(layer)
+        layers.forEach { view.layer.addSublayer($0) }
         return view
     }
+
     func updateUIView(_ view: Surface, context: Context) {}
 }
 #endif

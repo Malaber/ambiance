@@ -19,11 +19,13 @@ struct Root: View {
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottomTrailing) {
             Gallery(session: session)
-                .disabled(session.scene != nil)
-                .accessibilityHidden(session.scene != nil)
-            if let scene = session.scene { Player(session: session, scene: scene) }
+                .disabled(session.isFullScreen)
+                .accessibilityHidden(session.isFullScreen)
+            if let scene = session.scene {
+                Player(session: session, scene: scene)
+            }
         }
         .preferredColorScheme(.dark)
         .onChange(of: session.store.preferences) { session.applyPreferences() }
@@ -38,7 +40,7 @@ struct Root: View {
             if (note.object as? NSWindow)?.title == "Ambiance" { session.close() }
         }
         #else
-        .persistentSystemOverlays(session.scene == nil ? .automatic : .hidden)
+        .persistentSystemOverlays(session.isFullScreen ? .hidden : .automatic)
         #endif
     }
 }
@@ -52,7 +54,25 @@ struct Poster: View {
                let image = CGImageSourceCreateImageAtIndex(source, 0, nil) {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height).clipped()
+            } else {
+                ZStack {
+                    LinearGradient(colors: [artwork.color.opacity(0.55), .black],
+                                   startPoint: .topTrailing, endPoint: .bottomLeading)
+                    Image(systemName: artwork.symbol)
+                        .font(.system(size: min(geo.size.width, geo.size.height) * 0.3, weight: .thin))
+                        .foregroundStyle(.white.opacity(0.72))
+                }
             }
+        }
+    }
+
+    private var artwork: (symbol: String, color: Color) {
+        switch scene.category {
+        case "rain": ("cloud.rain", .blue)
+        case "water", "ocean": ("water.waves", .teal)
+        case "forest": ("leaf", .green)
+        case "fire": ("flame", .orange)
+        default: ("moon.stars", .indigo)
         }
     }
 }

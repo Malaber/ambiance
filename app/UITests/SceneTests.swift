@@ -37,17 +37,39 @@ final class SceneTests: XCTestCase {
         activate("scene.northern-lake")
         XCTAssertTrue(app.buttons["player.toggle"].waitForExistence(timeout: 12))
         #if os(tvOS)
+        let toggle = app.buttons["player.toggle"]
+        XCTAssertTrue(toggle.wait(for: \.label, toEqual: "Pause", timeout: 5))
         XCUIRemote.shared.press(.playPause)
+        XCTAssertTrue(toggle.wait(for: \.label, toEqual: "Play", timeout: 5))
         XCUIRemote.shared.press(.menu)
         #else
         activate("player.toggle")
         activate("player.mute")
-        activate("player.fit")
+        activate("player.browse")
+        activate("player.expand")
         activate("player.close")
         #endif
         XCTAssertTrue(app.buttons["player.close"].waitForNonExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["scene.northern-lake"].exists)
+        let starter = app.buttons["scene.northern-lake"]
+        XCTAssertTrue(starter.waitForExistence(timeout: 5))
+        #if os(tvOS)
+        XCTAssertTrue(starter.wait(for: \.hasFocus, toEqual: true, timeout: 5))
+        #endif
     }
+
+    #if os(tvOS)
+    func testVideoKeepsMovingWithControlsHidden() async throws {
+        activate("scene.northern-lake")
+        let surface = app.buttons["player.surface"]
+        XCTAssertTrue(surface.waitForExistence(timeout: 12))
+        let firstFrame = XCUIScreen.main.screenshot().pngRepresentation
+        try await Task.sleep(for: .seconds(17))
+        XCTAssertTrue(surface.exists)
+        XCTAssertNotEqual(XCUIScreen.main.screenshot().pngRepresentation, firstFrame)
+        XCUIRemote.shared.press(.select)
+        XCTAssertTrue(app.buttons["player.toggle"].waitForExistence(timeout: 5))
+    }
+    #endif
 
     #if !os(tvOS)
     func testExplicitDownloadDoesNotPlay() {

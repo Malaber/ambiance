@@ -78,6 +78,9 @@ struct Gallery: View {
         }), presenting: removing) { scene in
             Button("Remove", role: .destructive) { store.request(scene, removal: true) }
         }
+        .onChange(of: session.isFullScreen) {
+            if !session.isFullScreen { focused = session.scene?.id }
+        }
         .onChange(of: session.scene) { old, new in
             if new == nil { focused = old?.id }
         }
@@ -116,6 +119,9 @@ struct Gallery: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(LocalizedStringKey(scene.title)).font(.title2.bold())
                     Text(LocalizedStringKey(scene.detail)).foregroundStyle(.secondary)
+                    if let credits = scene.credits {
+                        Text(credits).font(.footnote).foregroundStyle(.secondary)
+                    }
                 }.fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button { store.preferences.toggleFavorite(scene.id) } label: {

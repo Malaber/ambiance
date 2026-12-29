@@ -7,7 +7,7 @@
     "poster": "northern-lake.jpg",
     "path": "northern-lake.mp4",
     "duration": 16.0,
-    "bytes": 4898635
+    "bytes": 4963359
   },
   {
     "id": "gentle-rain",
@@ -19,5 +19,455 @@
     "pack": "GentleRain",
     "duration": 48.0,
     "bytes": 20297946
+  },
+  {
+    "id": "alaskan-aurora",
+    "category": "night",
+    "title": "Alaskan Aurora",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "NASA-Alaskan-Aurora-4K-loop.mp4",
+    "pack": "AmbianceReviewAlaskanAurora",
+    "duration": 60,
+    "bytes": 6425527,
+    "credits": "Video · NASA Scientific Visualization Studio · US public domain"
+  },
+  {
+    "id": "alder-hearth",
+    "category": "fire",
+    "title": "Alder Hearth",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Alder Hearth AA - 12s.mp4",
+    "pack": "AmbianceReviewAlderHearth",
+    "duration": 60,
+    "bytes": 723506807,
+    "next": {
+      "Alder Hearth AA - 12s.mp4": [
+        "Alder Hearth AA - 12s.mp4",
+        "Alder Hearth AB - 4s.mp4"
+      ],
+      "Alder Hearth AB - 4s.mp4": [
+        "Alder Hearth BA - 8s.mp4",
+        "Alder Hearth BB - 15s.mp4"
+      ],
+      "Alder Hearth BA - 8s.mp4": [
+        "Alder Hearth AA - 12s.mp4",
+        "Alder Hearth AB - 4s.mp4"
+      ],
+      "Alder Hearth BB - 15s.mp4": [
+        "Alder Hearth BA - 8s.mp4",
+        "Alder Hearth BB - 15s.mp4"
+      ]
+    },
+    "alternateEntry": "Alder Hearth AB - 4s.mp4",
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Hearth embers.wav"
+    },
+    "credits": "Video · Ambiance · original\nSound · Dma62 · CC0"
+  },
+  {
+    "id": "athirapally-falls",
+    "category": "water",
+    "title": "Athirapally Falls",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Athirapally-Falls-4K-Loop.mp4",
+    "pack": "AmbianceReviewAthirapallyFalls",
+    "duration": 60,
+    "bytes": 201213916,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Trickling water.wav"
+    },
+    "credits": "Video · Shyamal · CC0\nSound · Siddharth Patil · CC0"
+  },
+  {
+    "id": "autumn-river",
+    "category": "water",
+    "title": "Autumn River",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Autumn-River-4K-Loop.mp4",
+    "pack": "AmbianceReviewAutumnRiver",
+    "duration": 60,
+    "bytes": 124135438,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Trickling water.wav"
+    },
+    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · Siddharth Patil · CC0"
+  },
+  {
+    "id": "autumn-treetops",
+    "category": "forest",
+    "title": "Autumn Treetops",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Autumn-Treetops-Wispy-Clouds-4K-Loop.mp4",
+    "pack": "AmbianceReviewAutumnTreetops",
+    "duration": 60,
+    "bytes": 154144320,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Woodland air.wav"
+    },
+    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · dbspin · CC0"
+  },
+  {
+    "id": "autumn-treetops-graph",
+    "category": "forest",
+    "title": "Autumn Treetops Variations",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Autumn-Treetops-AB-4K.mp4",
+    "pack": "AmbianceReviewAutumnTreetopsGraph",
+    "duration": 60,
+    "bytes": 208042109,
+    "next": {
+      "Autumn-Treetops-AB-4K.mp4": [
+        "Autumn-Treetops-BA-4K.mp4",
+        "Autumn-Treetops-BC-4K.mp4"
+      ],
+      "Autumn-Treetops-BA-4K.mp4": [
+        "Autumn-Treetops-AB-4K.mp4"
+      ],
+      "Autumn-Treetops-BC-4K.mp4": [
+        "Autumn-Treetops-CA-4K.mp4"
+      ],
+      "Autumn-Treetops-CA-4K.mp4": [
+        "Autumn-Treetops-AB-4K.mp4"
+      ]
+    },
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Woodland air.wav"
+    },
+    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · dbspin · CC0"
+  },
+  {
+    "id": "beeswax-at-dusk",
+    "category": "fire",
+    "title": "Beeswax at Dusk",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Beeswax-at-Dusk.mp4",
+    "pack": "AmbianceReviewBeeswaxAtDusk",
+    "duration": 60,
+    "bytes": 11847019,
+    "credits": "Video · Ambiance · original"
+  },
+  {
+    "id": "delaneys-falls",
+    "category": "water",
+    "title": "Delaneys Falls",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Delaneys-Falls-4K-loop.mp4",
+    "pack": "AmbianceReviewDelaneysFalls",
+    "duration": 60,
+    "bytes": 184315141,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Trickling water.wav"
+    },
+    "credits": "Video · Psypherium · CC0\nSound · Siddharth Patil · CC0"
+  },
+  {
+    "id": "earth-daylight-pass",
+    "category": "night",
+    "title": "Earth Daylight Pass",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Earth-Daylight-Pass-4K-Loop.mp4",
+    "pack": "AmbianceReviewEarthDaylightPass",
+    "duration": 60,
+    "bytes": 26953531,
+    "credits": "Video · NOAA National Environmental Satellite, Data, and Information Service · US public domain"
+  },
+  {
+    "id": "ember-hearth",
+    "category": "fire",
+    "title": "Ember Hearth",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Ember-Hearth.mp4",
+    "pack": "AmbianceReviewEmberHearth",
+    "duration": 60,
+    "bytes": 33834806,
+    "next": {
+      "Ember-Hearth.mp4": [
+        "Ember-Hearth.mp4",
+        "Ember-Hearth-Soft-Fire.mp4"
+      ],
+      "Ember-Hearth-Soft-Fire.mp4": [
+        "Ember-Hearth.mp4",
+        "Ember-Hearth-Soft-Fire.mp4"
+      ]
+    },
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Hearth embers.wav"
+    },
+    "credits": "Video · Ambiance · original\nSound · Dma62 · CC0"
+  },
+  {
+    "id": "geroldsau-black-forest",
+    "category": "water",
+    "title": "Geroldsau Black Forest",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Geroldsau-Black-Forest-4K-loop.mp4",
+    "pack": "AmbianceReviewGeroldsauBlackForest",
+    "duration": 60,
+    "bytes": 155768300,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Trickling water.wav"
+    },
+    "credits": "Video · Leonhard Lenz (GPSLeo) · CC0\nSound · Siddharth Patil · CC0"
+  },
+  {
+    "id": "geroldsau-graph",
+    "category": "water",
+    "title": "Geroldsau Waterfall Variations",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Geroldsau-A-to-A-53s.mp4",
+    "pack": "AmbianceReviewGeroldsauGraph",
+    "duration": 60,
+    "bytes": 857297834,
+    "next": {
+      "Geroldsau-A-to-A-53s.mp4": [
+        "Geroldsau-A-to-A-53s.mp4",
+        "Geroldsau-A-to-B-24s.mp4"
+      ],
+      "Geroldsau-A-to-B-24s.mp4": [
+        "Geroldsau-B-to-A-35s.mp4",
+        "Geroldsau-B-to-B-72s.mp4"
+      ],
+      "Geroldsau-B-to-A-35s.mp4": [
+        "Geroldsau-A-to-A-53s.mp4",
+        "Geroldsau-A-to-B-24s.mp4"
+      ],
+      "Geroldsau-B-to-B-72s.mp4": [
+        "Geroldsau-B-to-A-35s.mp4",
+        "Geroldsau-B-to-B-72s.mp4"
+      ]
+    },
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Trickling water.wav"
+    },
+    "credits": "Video · Leonhard Lenz (GPSLeo) · CC0\nSound · Siddharth Patil · CC0"
+  },
+  {
+    "id": "guide-falls",
+    "category": "water",
+    "title": "Guide Falls",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Guide-Falls-4K-Loop.mp4",
+    "pack": "AmbianceReviewGuideFalls",
+    "duration": 60,
+    "bytes": 253292105,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Trickling water.wav"
+    },
+    "credits": "Video · Alistair Findlay · CC0\nSound · Siddharth Patil · CC0"
+  },
+  {
+    "id": "headland-afterglow",
+    "category": "ocean",
+    "title": "Headland Afterglow",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Headland-Afterglow.mp4",
+    "pack": "AmbianceReviewHeadlandAfterglow",
+    "duration": 60,
+    "bytes": 38105001,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Ocean wash.wav"
+    },
+    "credits": "Video · Ambiance · original\nSound · Anthropic42 · worldwide public domain"
+  },
+  {
+    "id": "kilauea-night-lava",
+    "category": "fire",
+    "title": "Kilauea Night Lava",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Kilauea-Night-Lava-4K-Loop.mp4",
+    "pack": "AmbianceReviewKilaueaNightLava",
+    "duration": 60,
+    "bytes": 160211387,
+    "credits": "Video · U.S. Geological Survey / Hawaiian Volcano Observatory · US public domain"
+  },
+  {
+    "id": "moon-phases",
+    "category": "night",
+    "title": "Moon Phases",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "NASA-Moon-Phases-4K.mp4",
+    "pack": "AmbianceReviewMoonPhases",
+    "duration": 60,
+    "bytes": 12209630,
+    "credits": "Video · NASA Scientific Visualization Studio / Ernie Wright · US public domain"
+  },
+  {
+    "id": "moonlit-snow-trail",
+    "category": "night",
+    "title": "Moonlit Snow Trail",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Moonlit-Snow-Trail.mp4",
+    "pack": "AmbianceReviewMoonlitSnowTrail",
+    "duration": 60,
+    "bytes": 27521749,
+    "credits": "Video · Ambiance · original"
+  },
+  {
+    "id": "morning-dew",
+    "category": "forest",
+    "title": "Morning Dew",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Morning-Dew-4K-Loop.mp4",
+    "pack": "AmbianceReviewMorningDew",
+    "duration": 60,
+    "bytes": 30562746,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Woodland air.wav"
+    },
+    "credits": "Video · Leonhard Lenz · CC0\nSound · dbspin · CC0"
+  },
+  {
+    "id": "morning-dew-extended",
+    "category": "forest",
+    "title": "Morning Dew Extended",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Morning-Dew-Extended-4K-Loop.mp4",
+    "pack": "AmbianceReviewMorningDewExtended",
+    "duration": 60,
+    "bytes": 88609337,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Woodland air.wav"
+    },
+    "credits": "Video · Leonhard Lenz · CC0\nSound · dbspin · CC0"
+  },
+  {
+    "id": "rain-at-cedar-lake",
+    "category": "rain",
+    "title": "Rain at Cedar Lake",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Rain-at-Cedar-Lake.mp4",
+    "pack": "AmbianceReviewRainAtCedarLake",
+    "duration": 60,
+    "bytes": 16359641,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Light outdoor rain.wav"
+    },
+    "credits": "Video · Ambiance · original\nSound · kvgarlic · CC0"
+  },
+  {
+    "id": "rain-at-the-lodge",
+    "category": "rain",
+    "title": "Rain at the Lodge",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Lodge rain AA - 12s.mp4",
+    "pack": "AmbianceReviewRainAtTheLodge",
+    "duration": 60,
+    "bytes": 253059640,
+    "next": {
+      "Lodge rain AA - 12s.mp4": [
+        "Lodge rain AA - 12s.mp4",
+        "Lodge rain AB - 5s.mp4"
+      ],
+      "Lodge rain AB - 5s.mp4": [
+        "Lodge rain BA - 7s.mp4",
+        "Lodge rain BB - 16s.mp4"
+      ],
+      "Lodge rain BA - 7s.mp4": [
+        "Lodge rain AA - 12s.mp4",
+        "Lodge rain AB - 5s.mp4"
+      ],
+      "Lodge rain BB - 16s.mp4": [
+        "Lodge rain BA - 7s.mp4",
+        "Lodge rain BB - 16s.mp4"
+      ]
+    },
+    "alternateEntry": "Lodge rain AB - 5s.mp4",
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Rain on glass.wav"
+    },
+    "credits": "Video · Ambiance · original\nSound · Cori Samuel · worldwide public domain"
+  },
+  {
+    "id": "rugged-ocean-coast",
+    "category": "ocean",
+    "title": "Rugged Ocean Coast",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Rugged-Ocean-Coast-4K-Loop.mp4",
+    "pack": "AmbianceReviewRuggedOceanCoast",
+    "duration": 60,
+    "bytes": 18885802,
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Ocean wash.wav"
+    },
+    "credits": "Video · Adrian Pelletier / Free Nature Stock · CC0\nSound · Anthropic42 · worldwide public domain"
+  },
+  {
+    "id": "sunken-shoal",
+    "category": "water",
+    "title": "Sunken Shoal",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Sunken-Shoal.mp4",
+    "pack": "AmbianceReviewSunkenShoal",
+    "duration": 60,
+    "bytes": 32245906,
+    "credits": "Video · Ambiance · original"
+  },
+  {
+    "id": "windowlight-drizzle",
+    "category": "rain",
+    "title": "Windowlight Drizzle",
+    "detail": "Internal preview",
+    "poster": "",
+    "path": "Windowlight-Drizzle.mp4",
+    "pack": "AmbianceReviewWindowlightDrizzle",
+    "duration": 60,
+    "bytes": 111616963,
+    "next": {
+      "Windowlight-Drizzle.mp4": [
+        "Windowlight-Drizzle.mp4",
+        "Windowlight-Drizzle-City-Glow.mp4"
+      ],
+      "Windowlight-Drizzle-City-Glow.mp4": [
+        "Windowlight-Drizzle-Evening-Falls.mp4"
+      ],
+      "Windowlight-Drizzle-Evening-Falls.mp4": [
+        "Windowlight-Drizzle.mp4",
+        "Windowlight-Drizzle-City-Glow.mp4"
+      ]
+    },
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Rain on glass.wav"
+    },
+    "credits": "Video · Ambiance · original\nSound · Cori Samuel · worldwide public domain"
   }
 ]

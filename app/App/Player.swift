@@ -19,49 +19,85 @@ struct Player: View {
     var body: some View {
         GeometryReader { geo in
             let regions = layout(geo)
-            ZStack {
-                Color.black
+            let fullScreen = session.isFullScreen
+            let previewWidth = min(geo.size.width * 0.32, 500)
+            let video = fullScreen ? regions.video : CGRect(
+                x: geo.size.width - previewWidth - 36,
+                y: geo.size.height - previewWidth * 9 / 16 - 36,
+                width: previewWidth, height: previewWidth * 9 / 16
+            )
+            ZStack(alignment: .topLeading) {
                 ZStack {
-                    VideoSurface(layer: session.layer)
-                    if !session.ready { Poster(scene: scene) }
+                    Color.black
+                    Poster(scene: scene).opacity(session.ready ? 0 : 1)
+                    VideoSurface(layers: session.layers)
                 }
-                .frame(width: regions.video.width, height: regions.video.height)
-                .clipped().position(x: regions.video.midX, y: regions.video.midY)
+                .frame(width: video.width, height: video.height)
+                .clipShape(RoundedRectangle(cornerRadius: fullScreen ? 0 : 16))
+                .position(x: video.midX, y: video.midY)
+                .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                #if os(tvOS)
-                if !visible {
-                    Button(action: reveal) {
-                        Color.clear.contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .focused($focus, equals: "surface")
-                    .accessibilityLabel("Show controls")
-                    .onMoveCommand { _ in reveal() }
-                }
-                #else
-                Color.clear.contentShape(Rectangle()).onTapGesture { reveal() }
-                    .accessibilityAction(named: "Show controls", reveal)
-                #endif
-                if visible {
-                    controls
-                        .frame(maxWidth: regions.controls.width)
+                if fullScreen {
+                    if visible {
+                        controls
+                            .frame(maxWidth: regions.controls.width)
+                            .position(x: regions.controls.midX, y: regions.controls.midY)
+                    } else {
+                        #if os(tvOS)
+                        Button(action: reveal) {
+                            Color.clear.frame(width: 48, height: 48).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .focusEffectDisabled()
+                        .focused($focus, equals: "surface")
+                        .accessibilityLabel("Show controls")
+                        .accessibilityIdentifier("player.surface")
+                        .onMoveCommand { _ in reveal() }
+                        .defaultFocus($focus, "surface")
                         .position(x: regions.controls.midX, y: regions.controls.midY)
+                        #else
+                        Color.clear.contentShape(Rectangle()).onTapGesture { reveal() }
+                            .accessibilityAction(named: "Show controls", reveal)
+                        #endif
+                    }
+                } else {
+                    Button {
+                        session.isFullScreen = true
+                        reveal()
+                    } label: {
+                        Label("Return to player", systemImage: "arrow.up.left.and.arrow.down.right")
+                            .labelStyle(.iconOnly).padding(10)
+                            .background(.regularMaterial, in: Circle())
+                    }
+                    .accessibilityIdentifier("player.expand")
+                    .position(x: video.maxX - 29, y: video.maxY - 29)
                 }
             }
         }
         .ignoresSafeArea()
+        .onChange(of: session.isFullScreen) {
+            if session.isFullScreen {
+                reveal()
+                focus = "toggle"
+            }
+        }
         .onChange(of: session.phase) { reveal() }
         .onChange(of: voiceOver) { reveal() }
         .onChange(of: focus) { if visible { activity += 1 } }
         .task(id: activity) {
-            guard visible, session.phase == .playing, !voiceOver else { return }
+            guard session.isFullScreen, visible, session.phase == .playing, !voiceOver else { return }
             do { try await Task.sleep(for: .seconds(3)) } catch { return }
             visible = false
             focus = "surface"
         }
         #if os(tvOS)
         .onPlayPauseCommand { session.toggle(); reveal() }
-        .onExitCommand { session.close() }
+        .onExitCommand {
+            if session.isFullScreen { session.close() }
+        }
+        .onChange(of: session.phase, initial: true) {
+            if session.phase == .playing && visible { focus = "toggle" }
+        }
         #elseif os(macOS)
         .onKeyPress(.space) { session.toggle(); reveal(); return .handled }
         .onExitCommand {
@@ -109,10 +145,13 @@ struct Player: View {
                             preferences.muted ? "speaker.slash.fill" : "speaker.wave.2.fill") {
                         session.store.preferences.muted.toggle()
                     }
-                    control("fit", preferences.fill ? "Fit" : "Fill",
-                            preferences.fill ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") {
-                        session.store.preferences.fill.toggle()
+                    control("browse", "Browse scenes", "rectangle.inset.bottomright.filled") {
+                        session.isFullScreen = false
                     }
+                    control("shuffle", "Shuffle scenes", session.shuffle ? "shuffle.circle.fill" : "shuffle") {
+                        session.toggleShuffle()
+                    }
+                    .accessibilityValue(session.shuffle ? Text("On") : Text("Off"))
                 }
                 control("close", "Close", "xmark") { session.close() }
             }

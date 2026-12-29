@@ -58,7 +58,8 @@ def write(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
-previous = {} if release else {s["id"]: s for s in json.loads((dest/"catalog.json").read_text())}
+previous = {s["id"]: s for s in json.loads((dest/"catalog.json").read_text())}
+review_packs = [s for s in previous.values() if s.get("detail") == "Internal preview"]
 for row in sorted(yaml.safe_load((root/"scenes.yml").read_text()), key=lambda r: r["order"]):
     item = {key: row[key] for key in ("id", "category", "title", "detail", "poster")}
     name = item["id"]
@@ -99,12 +100,25 @@ for row in sorted(yaml.safe_load((root/"scenes.yml").read_text()), key=lambda r:
             sp.run(["xcrun", "ba-package", "Manifest.json", "-o", archive], cwd=stage, check=True)
             record.update(archiveBytes=archive.stat().st_size, archiveSHA256=digest(archive))
         else:
-            shutil.copyfile(source, dest/path)
+            if name == "northern-lake":
+                sp.run(["ffmpeg", "-v", "error", "-y", "-i", source, "-map", "0:v", "-map", "0:a",
+                        "-c:v", "copy", "-af", "volume=8dB", "-c:a", "aac", "-b:a", "192k",
+                        "-movflags", "+faststart", dest/path], check=True)
+                item.update(probe(dest/path))
+            else:
+                shutil.copyfile(source, dest/path)
         index.append(record)
     else:
         item.update({k: previous[name][k] for k in ("bytes", "duration")} if hosted else probe(dest/path))
     require(poster.stat().st_size > 0, name)
     require(hosted or item["bytes"] <= 8*1024**2, "Starter exceeds 8 MiB")
+    catalog.append(item)
+
+for item in review_packs:
+    require(item["pack"].startswith("AmbianceReview") and item["credits"] and item["bytes"] > 0, item["id"])
+    unique("id", item["id"])
+    unique("pack", item["pack"])
+    unique("path", item["path"])
     catalog.append(item)
 
 require({p.name for p in dest.glob("*.mp4")} == {s["path"] for s in catalog if "pack" not in s},

@@ -5,6 +5,24 @@ public struct AmbienceScene: Identifiable, Codable, Equatable, Sendable {
     public let pack: String?
     public let bytes: Int64
     public let duration: Double
+    public let alternateEntry: String?
+    public let next: [String: [String]]?
+    public let audio: SoundBed?
+    public let credits: String?
+
+    public struct SoundBed: Codable, Equatable, Sendable {
+        public let pack: String
+        public let path: String
+    }
+
+    private var hasValidClipGraph: Bool {
+        guard let next else { return alternateEntry == nil }
+        guard next[path] != nil, alternateEntry.map({ next[$0] != nil }) ?? true else { return false }
+        return next.allSatisfy { clip, successors in
+            !clip.isEmpty && !clip.contains("..") && !clip.hasPrefix("/") &&
+                !successors.isEmpty && successors.allSatisfy { next[$0] != nil }
+        }
+    }
 
     public static func catalog(_ data: Data) throws -> [Self] {
         let scenes = try JSONDecoder().decode([Self].self, from: data)
@@ -12,6 +30,7 @@ public struct AmbienceScene: Identifiable, Codable, Equatable, Sendable {
         guard !scenes.isEmpty, scenes.allSatisfy({ scene in
             !scene.id.isEmpty && !scene.path.contains("..") && !scene.path.hasPrefix("/") &&
             scene.duration > 0 && scene.bytes > 0 &&
+            scene.hasValidClipGraph &&
             ids.insert(scene.id.lowercased()).inserted &&
             paths.insert(scene.path.lowercased()).inserted &&
             (scene.pack.map { packs.insert($0.lowercased()).inserted } ?? true)

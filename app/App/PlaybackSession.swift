@@ -2,98 +2,250 @@ import AmbianceCore
 import AVFoundation
 import SwiftUI
 
+@MainActor
+private final class PlaybackDeck {
+    let layer = AVPlayerLayer()
+    let video = AVQueuePlayer()
+    let audio = AVQueuePlayer()
+    var scene: AmbienceScene?
+    var videoLoop: AVPlayerLooper?
+    var audioLoop: AVPlayerLooper?
+    var clips = [String: AVURLAsset]()
+    var tail: String?
+    var currentObservation: NSKeyValueObservation?
+    var readyObservation: NSKeyValueObservation?
+    var soundTask: Task<Void, Never>?
+
+    init() {
+        layer.player = video
+        layer.opacity = 0
+    }
+
+    func appendClips() {
+        while video.items().count < 4, let tail, let asset = clips[tail] {
+            video.insert(AVPlayerItem(asset: asset), after: nil)
+            self.tail = scene?.next?[tail]?.randomElement()
+        }
+    }
+
+    func pause() {
+        video.pause()
+        audio.pause()
+    }
+
+    func play() {
+        video.play()
+        if audioLoop != nil { audio.play() }
+    }
+
+    func reset() {
+        pause()
+        currentObservation = nil
+        readyObservation = nil
+        soundTask?.cancel()
+        soundTask = nil
+        videoLoop?.disableLooping()
+        audioLoop?.disableLooping()
+        videoLoop = nil
+        audioLoop = nil
+        video.removeAllItems()
+        audio.removeAllItems()
+        clips.removeAll()
+        tail = nil
+        scene = nil
+        layer.opacity = 0
+        video.preventsDisplaySleepDuringVideoPlayback = false
+    }
+}
+
 @MainActor @Observable
 final class PlaybackSession {
     enum Phase { case idle, preparing, playing, paused, failed }
+
     private(set) var scene: AmbienceScene?
     private(set) var phase = Phase.idle
     private(set) var ready = false
-    let layer = AVPlayerLayer()
+    private(set) var shuffle = false
+    var isFullScreen = false
     let store = LibraryStore()
-    private let queue = AVQueuePlayer()
-    private var looper: AVPlayerLooper?
-    private var preparation: Task<Void, Never>?
+
+    private let decks = [PlaybackDeck(), PlaybackDeck()]
+    var layers: [AVPlayerLayer] { decks.map(\.layer) }
+    private var active = 0
+    private var current: PlaybackDeck { decks[active] }
+    private var spare: PlaybackDeck { decks[1-active] }
+    private var task: Task<Void, Never>?
     private var generation = 0
-    private var observations = [NSKeyValueObservation]()
-    private var itemObservation: NSKeyValueObservation?
-    private var notifications = [NSObjectProtocol]()
+    private var used = Set<String>()
+    private var blend: Float = 0
+    private var audioNotifications = [NSObjectProtocol]()
 
     func open(_ choice: AmbienceScene) {
+        if choice == scene && phase != .failed {
+            isFullScreen = true
+            return
+        }
+        let wasShuffling = shuffle
         close()
-        guard let url = store.acquire(choice) else { return }
+        shuffle = wasShuffling
         scene = choice
+        isFullScreen = true
+        used = [choice.id]
         phase = .preparing
         let token = generation
-        preparation = Task {
-            do {
+        task = Task {
+            guard await prepare(current, choice) else {
+                if token == generation {
+                    clear(current)
+                    phase = .failed
+                }
+                return
+            }
+            guard token == generation else { return }
+            current.layer.opacity = 1
+            if phase != .paused { resume() }
+        }
+    }
+
+    private func prepare(_ deck: PlaybackDeck, _ choice: AmbienceScene) async -> Bool {
+        guard let entry = store.acquire(choice) else { return false }
+        deck.scene = choice
+        do {
+            let paths = choice.next.map { Array($0.keys) } ?? [choice.path]
+            var assets = [String: AVURLAsset]()
+            for path in paths {
+                guard let url = path == choice.path ? entry : choice.pack.flatMap({ store.clip(path, pack: $0) }) else {
+                    return false
+                }
                 let asset = AVURLAsset(url: url)
                 let (playable, duration) = try await asset.load(.isPlayable, .duration)
                 let tracks = try await asset.loadTracks(withMediaType: .video)
-                guard token == generation else { return }
-                guard playable, duration.seconds.isFinite, duration.seconds > 0, !tracks.isEmpty else {
-                    fail()
-                    return
-                }
-                let loop = AVPlayerLooper(player: queue, templateItem: AVPlayerItem(asset: asset))
-                looper = loop
-                layer.player = queue
-                applyPreferences()
-                observe(loop, token)
-                if phase != .paused { resume() }
-            } catch {
-                if token == generation { fail() }
+                try Task.checkCancellation()
+                guard playable, duration.seconds.isFinite, duration.seconds > 0, !tracks.isEmpty else { return false }
+                assets[path] = asset
             }
+            guard let asset = assets[choice.path] else { return false }
+            if choice.next == nil {
+                deck.videoLoop = AVPlayerLooper(player: deck.video, templateItem: AVPlayerItem(asset: asset))
+            } else {
+                deck.clips = assets
+                deck.tail = [choice.path, choice.alternateEntry].compactMap { $0 }.randomElement()
+                deck.appendClips()
+            }
+            let options: NSKeyValueObservingOptions = [.initial, .new]
+            deck.currentObservation = deck.video.observe(\.currentItem, options: options) { [weak deck] _, _ in
+                Task { @MainActor in deck?.appendClips() }
+            }
+            deck.readyObservation = deck.layer.observe(\.isReadyForDisplay, options: options) { [weak self, weak deck] _, _ in
+                Task { @MainActor in
+                    guard let self, let deck, deck === self.current, deck.scene != nil else { return }
+                    self.ready = deck.layer.isReadyForDisplay
+                }
+            }
+            if let bed = choice.audio, try await asset.loadTracks(withMediaType: .audio).isEmpty {
+                try Task.checkCancellation()
+                deck.soundTask = Task { [weak self, weak deck] in
+                    guard let self, let url = await self.store.downloadSound(bed),
+                          !Task.isCancelled, let deck, deck.scene == choice else { return }
+                    deck.audioLoop = AVPlayerLooper(player: deck.audio, templateItem: AVPlayerItem(url: url))
+                    self.applyPreferences()
+                    if self.phase == .playing && deck === self.current { deck.audio.play() }
+                }
+            }
+            applyPreferences()
+            return true
+        } catch { return false }
+    }
+
+    func toggleShuffle() {
+        shuffle.toggle()
+        if shuffle {
+            if let scene { used = [scene.id] }
+            scheduleShuffle()
+        } else if phase == .playing {
+            stopShuffleWork()
         }
     }
 
-    private func observe(_ loop: AVPlayerLooper, _ token: Int) {
-        let options: NSKeyValueObservingOptions = [.initial, .new]
-        observations = [
-            layer.observe(\.isReadyForDisplay, options: options) { [weak self] _, _ in
-                Task { @MainActor in
-                    guard let self, self.generation == token else { return }
-                    self.ready = self.layer.isReadyForDisplay
-                }
-            },
-            loop.observe(\.status, options: options) { [weak self] _, _ in
-                Task { @MainActor in self?.checkFailure(token) }
-            },
-            queue.observe(\.status, options: options) { [weak self] _, _ in
-                Task { @MainActor in self?.checkFailure(token) }
-            },
-            queue.observe(\.currentItem, options: options) { [weak self] _, _ in
-                Task { @MainActor in
-                    guard let self, self.generation == token else { return }
-                    self.itemObservation = self.queue.currentItem?.observe(\.status, options: [.initial, .new]) {
-                        [weak self] _, _ in Task { @MainActor in self?.checkFailure(token) }
+    private func scheduleShuffle() {
+        guard shuffle, phase == .playing else { return }
+        let delay = max(60, min(scene?.duration ?? 60, 180))
+        task = Task {
+            do {
+                try await Task.sleep(for: .seconds(delay - 12))
+                while phase == .playing && shuffle {
+                    let eligible = store.scenes.filter { $0.id != scene?.id && store.state($0).playable }
+                    if !eligible.isEmpty && eligible.allSatisfy({ used.contains($0.id) }) {
+                        used = Set([scene?.id].compactMap { $0 })
                     }
+                    for choice in eligible.shuffled() where !used.contains(choice.id) {
+                        let incoming = spare
+                        let prepared = await prepare(incoming, choice)
+                        try Task.checkCancellation()
+                        guard prepared else { clear(incoming); continue }
+                        try await Task.sleep(for: .seconds(12))
+                        if try await crossfade(to: incoming, choice: choice) { break }
+                    }
+                    try await Task.sleep(for: .seconds(delay - 12))
                 }
-            }
-        ]
-        #if !os(macOS)
-        for name in [AVAudioSession.didBecomeInactiveNotification, AVAudioSession.routeChangeNotification] {
-            notifications.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) {
-                [weak self] note in
-                let interrupted = note.name == AVAudioSession.didBecomeInactiveNotification
-                let lost = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
-                if interrupted || lost {
-                    Task { @MainActor in if self?.generation == token { self?.pause() } }
-                }
-            })
+            } catch {}
         }
-        #endif
     }
 
-    private func checkFailure(_ token: Int) {
-        guard token == generation else { return }
-        if queue.status == .failed || looper?.status == .failed || queue.currentItem?.status == .failed { fail() }
+    private func crossfade(to incoming: PlaybackDeck, choice: AmbienceScene) async throws -> Bool {
+        let outgoing = current
+        outgoing.layer.zPosition = 0
+        incoming.layer.zPosition = 1
+        incoming.play()
+        for _ in 0..<50 {
+            if incoming.layer.isReadyForDisplay && incoming.video.currentItem?.status == .readyToPlay { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        guard incoming.layer.isReadyForDisplay, incoming.video.currentItem?.status == .readyToPlay else {
+            clear(incoming)
+            return false
+        }
+        for step in 1...40 {
+            try await Task.sleep(for: .milliseconds(50))
+            let fraction = Float(step) / 40
+            blend = fraction * fraction * (3 - 2 * fraction)
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            incoming.layer.opacity = blend
+            CATransaction.commit()
+            applyPreferences()
+        }
+        active = 1 - active
+        blend = 0
+        scene = choice
+        ready = true
+        used.insert(choice.id)
+        store.preferences.lastPlayed = choice.id
+        clear(outgoing)
+        applyPreferences()
+        return true
+    }
+
+    private func stopShuffleWork() {
+        guard current.video.currentItem != nil else { return }
+        task?.cancel()
+        task = nil
+        clear(spare)
+        blend = 0
+        applyPreferences()
     }
 
     func applyPreferences() {
         let p = store.preferences
-        queue.isMuted = p.muted
-        queue.preventsDisplaySleepDuringVideoPlayback = p.keepAwake && phase == .playing
-        layer.videoGravity = p.fill ? .resizeAspectFill : .resizeAspect
+        for deck in decks {
+            let volume = deck === current ? 1 - blend : blend
+            deck.video.volume = volume
+            deck.audio.volume = volume
+            deck.video.isMuted = p.muted
+            deck.audio.isMuted = p.muted
+            deck.video.preventsDisplaySleepDuringVideoPlayback = p.keepAwake && phase == .playing && deck === current
+            deck.layer.videoGravity = p.fill ? .resizeAspectFill : .resizeAspect
+        }
     }
 
     func toggle() {
@@ -103,55 +255,63 @@ final class PlaybackSession {
 
     func pause() {
         guard phase == .playing || phase == .preparing else { return }
-        queue.pause()
+        if phase == .playing { stopShuffleWork() }
+        current.pause()
         phase = .paused
         applyPreferences()
     }
 
     private func resume() {
-        guard looper != nil else { phase = .preparing; return }
+        guard current.video.currentItem != nil else { phase = .preparing; return }
         #if !os(macOS)
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .moviePlayback)
-            try session.setActive(true)
-        } catch { fail(); return }
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(.playback, mode: .default)
+            try audioSession.setActive(true)
+        } catch {
+            // An audio-route failure should not take down the video.
+            NSLog("Ambiance audio session: %@", error.localizedDescription)
+        }
+        if audioNotifications.isEmpty {
+            for name in [AVAudioSession.didBecomeInactiveNotification, AVAudioSession.routeChangeNotification] {
+                audioNotifications.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) {
+                    [weak self] note in
+                    let lost = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt ==
+                        AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
+                    if lost || note.name == AVAudioSession.didBecomeInactiveNotification {
+                        Task { @MainActor in self?.pause() }
+                    }
+                })
+            }
+        }
         #endif
         phase = .playing
         store.preferences.lastPlayed = scene?.id
         applyPreferences()
-        queue.play()
+        current.play()
+        scheduleShuffle()
     }
 
-    private func fail() {
-        tearDown()
-        phase = .failed
-    }
-
-    private func tearDown() {
-        generation += 1
-        preparation?.cancel()
-        preparation = nil
-        queue.pause()
-        queue.preventsDisplaySleepDuringVideoPlayback = false
-        observations.removeAll()
-        itemObservation = nil
-        notifications.forEach { NotificationCenter.default.removeObserver($0) }
-        notifications.removeAll()
-        looper?.disableLooping()
-        layer.player = nil
-        queue.removeAllItems()
-        looper = nil
-        ready = false
-        #if !os(macOS)
-        if scene != nil { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
-        #endif
-        if let scene { store.release(scene) }
+    private func clear(_ deck: PlaybackDeck) {
+        if let choice = deck.scene { store.release(choice) }
+        deck.reset()
     }
 
     func close() {
-        tearDown()
+        generation += 1
+        task?.cancel()
+        task = nil
+        decks.forEach { clear($0) }
+        audioNotifications.forEach { NotificationCenter.default.removeObserver($0) }
+        audioNotifications.removeAll()
+        #if !os(macOS)
+        if scene != nil { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+        #endif
         scene = nil
         phase = .idle
+        ready = false
+        blend = 0
+        shuffle = false
+        isFullScreen = false
     }
 }
