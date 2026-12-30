@@ -10,7 +10,8 @@ from urllib.request import Request, urlopen
 
 from release import digest
 
-APP = "/v1/apps/6853259706"
+APP_ID = "6853259706"
+APP = f"/v1/apps/{APP_ID}"
 API = "https://api.appstoreconnect.apple.com"
 PLATFORMS = {"iOS": "IOS", "tvOS": "TV_OS"}
 
@@ -57,7 +58,7 @@ def ipa(work, platform):
 
 def build_records():
     builds = []
-    for page in api_pages(APP + "/builds", include="preReleaseVersion"):
+    for page in api_pages("/v1/builds", include="preReleaseVersion", **{"filter[app]": APP_ID}):
         versions = {item["id"]: item["attributes"] for item in page.get("included", [])
                     if item["type"] == "preReleaseVersions"}
         for item in page["data"]:
@@ -86,6 +87,8 @@ def check(work, preflight):
     print(f"TestFlight pair {version} ({build}), commit {manifest['commit']}", flush=True)
 
     if preflight:
+        if any(group["id"] != group_id and group["attributes"].get("hasAccessToAllBuilds") for group in groups):
+            raise ValueError("Another beta group receives all builds. Resolve its distribution settings before delivery.")
         maximum = max([0] + [build_number(item["attributes"]["version"]) for _, _, item in builds]
                       + [build_number(item["cfBundleVersion"]) for item in uploads])
         if build <= maximum:
@@ -98,7 +101,10 @@ def check(work, preflight):
 
     if json.loads(receipt.read_text()) != {"release": manifest, "group": group_id}:
         raise ValueError("The delivery receipt must match the verified pair and internal group")
-    group_builds = {item["id"] for item in records(f"/v1/betaGroups/{group_id}/relationships/builds")}
+    group_builds = {
+        group["id"]: {item["id"] for item in records(f"/v1/betaGroups/{group['id']}/relationships/builds")}
+        for group in groups
+    }
     ready = True
     for platform, api_platform in PLATFORMS.items():
         matches = [item for sdk, release, item in builds if sdk == api_platform and release == version
@@ -111,11 +117,16 @@ def check(work, preflight):
             if len(matches) != 1:
                 raise ValueError(f"Multiple App Store Connect records for {platform}")
             match = matches[0]
-            state = match["attributes"]["processingState"]
-            assigned = match["id"] in group_builds
-            available = state == "VALID" and assigned and not match["attributes"]["expired"]
-            status = f"{state}, " + ("assigned to internal group" if assigned else "awaiting internal group assignment")
-            if match["attributes"]["expired"]:
+            build_id = match["id"]
+            metadata = match["attributes"]
+            state = metadata["processingState"]
+            audience = metadata.get("buildAudienceType", "unknown audience")
+            assigned = {group for group, members in group_builds.items() if build_id in members}
+            assignment = "assigned only to the configured group" if assigned == {group_id} else (
+                "assigned to another group" if assigned - {group_id} else "awaiting internal group assignment")
+            available = state == "VALID" and audience == "INTERNAL_ONLY" and assigned == {group_id} and not metadata["expired"]
+            status = f"{state}, {audience}, {assignment}, build ID {build_id}"
+            if metadata["expired"]:
                 status += ", expired"
         elif deliveries:
             states = ", ".join(sorted({item["state"]["state"] for item in deliveries}))

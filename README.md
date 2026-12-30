@@ -47,3 +47,9 @@ xcrun altool --upload-asset-pack build/GentleRain.aar --apple-id 6853259706 --ap
 **Review notes** — Select Northern Lake to play immediately. Choose Gentle Rain to download it. Select it again to play. On Apple TV, Play/Pause controls playback, Select reveals the controls and Back returns to the gallery. Use Downloads to remove a saved scene. No login, tracking, ads or purchases are involved.
 
 See the [implementation plan](implementation-plan.md) for the architecture and remaining device checks.
+
+## Audio diagnostics
+
+On iPhone or Apple TV, open **Settings → Audio diagnostics**. Leave your usual audio output and volume selected. Run the tests once with **Default** and once with **Movie playback**, then mark each test **Heard** or **Not heard**. Download **Gentle Rain** first to compare its embedded track directly and through the scene loop. The scene loop test follows the app’s scene mute setting.
+
+Under **Show results**, copy the report on iPhone or photograph it on Apple TV. Results stay on the device until you share them, and leaving diagnostics stops the test. The route report uses port types and channel counts without device names.

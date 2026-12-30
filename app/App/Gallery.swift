@@ -164,6 +164,10 @@ struct Gallery: View {
                         get: { store.preferences.muted }, set: { store.preferences.muted = $0 }
                     ))
                     .accessibilityIdentifier("settings.mute")
+                    #if !os(macOS)
+                    NavigationLink("Audio diagnostics") { AudioDiagnostics(session: session) }
+                        .accessibilityIdentifier("settings.audioDiagnostics")
+                    #endif
                     #if os(tvOS)
                     let outputs = AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portName)
                     if !outputs.isEmpty {

@@ -91,7 +91,7 @@ final class FixtureLibrary: MediaLibrary {
         Task {}
     }
     func download(_ id: String) async throws {
-        try await Task.sleep(for: .seconds(2))
+        try await Task.sleep(for: .seconds(10))
         available.insert(id)
     }
     func remove(_ id: String) async throws { available.remove(id) }

@@ -19,12 +19,49 @@ final class CoreTests: XCTestCase {
         }
     }
 
+    func testClipGraphAndPlaybackRateValidation() throws {
+        func parse(_ fields: String) throws -> AmbienceScene {
+            let record = lake.dropLast() + "," + fields + "}"
+            let scenes = try AmbienceScene.catalog(Data("[\(record)]".utf8))
+            return try XCTUnwrap(scenes.first)
+        }
+        let valid = #""next":{"lake.mp4":["other.mp4"],"other.mp4":["lake.mp4"]},"alternateEntry":"other.mp4","rate":0.5"#
+        XCTAssertEqual(try parse(valid).playbackRate, 0.5)
+        for fields in [
+            #""next":{"other.mp4":["other.mp4"]}"#,
+            #""next":{"lake.mp4":["unknown.mp4"]}"#,
+            #""next":{"lake.mp4":[]}"#,
+            #""next":{"lake.mp4":["../escape"],"../escape":["lake.mp4"]}"#,
+            #""next":{"lake.mp4":["lake.mp4"]},"alternateEntry":"missing.mp4""#,
+            #""alternateEntry":"missing.mp4""#,
+            #""rate":0.1"#,
+            #""rate":1.5"#
+        ] {
+            XCTAssertThrowsError(try parse(fields), fields)
+        }
+    }
+
+    func testShuffleIntervalFallsBackForUnsetAndUnsupportedValues() {
+        var preferences = Preferences()
+        XCTAssertEqual(preferences.shuffleInterval, 1)
+        for minutes in [1, 3, 5, 10] {
+            preferences.shuffleMinutes = minutes
+            XCTAssertEqual(preferences.shuffleInterval, minutes)
+        }
+        preferences.shuffleMinutes = 2
+        XCTAssertEqual(preferences.shuffleInterval, 1)
+    }
+
     func testSceneSearchCombinesOriginSubjectAndLocalizedTerms() throws {
         let tagged = lake.replacingOccurrences(of: "{", with: #"{"subjects":["Lakes","Night"],"origin":"Rendered","#)
         let scene = try XCTUnwrap(AmbienceScene.catalog(Data("[\(tagged)]".utf8)).first)
         XCTAssertTrue(scene.matches(subject: "Night", origin: "Rendered", words: ["lake", "Polarlicht"], labels: ["Polarlicht"]))
         XCTAssertFalse(scene.matches(subject: "Night", origin: "Captured", words: [], labels: []))
         XCTAssertFalse(scene.matches(subject: "Ocean", origin: nil, words: [], labels: []))
+        XCTAssertTrue(scene.matches(subject: nil, origin: nil, words: [], labels: []))
+        let untagged = try XCTUnwrap(AmbienceScene.catalog(Data("[\(lake)]".utf8)).first)
+        XCTAssertTrue(untagged.matches(subject: "night", origin: nil, words: ["water"], labels: []))
+        XCTAssertFalse(untagged.matches(subject: nil, origin: nil, words: ["ocean"], labels: []))
     }
 
     func testPersistence() throws {

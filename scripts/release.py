@@ -103,6 +103,9 @@ def verify(app, platform, team, version, build):
             {item["path"] for item in catalog if "pack" not in item}
             or any(not (app / item["poster"]).is_file() for item in catalog)):
         raise ValueError(f"Unexpected {platform} media resources")
+    for name in ("audio-check.mov", "audio-check.wav"):
+        if digest(app / name) != digest(Path("app/Resources") / name):
+            raise ValueError(f"Unexpected {platform} diagnostic audio resource {name}")
     if plist(app / "PrivacyInfo.xcprivacy") != plist(Path("app/Resources/PrivacyInfo.xcprivacy")):
         raise ValueError(f"Unexpected {platform} privacy manifest")
 

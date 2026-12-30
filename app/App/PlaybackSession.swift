@@ -3,7 +3,7 @@ import AVFoundation
 import SwiftUI
 
 @MainActor
-private final class PlaybackDeck {
+final class PlaybackDeck {
     let layer = AVPlayerLayer()
     let video = AVQueuePlayer()
     let audio = AVQueuePlayer()
@@ -26,6 +26,10 @@ private final class PlaybackDeck {
             video.insert(AVPlayerItem(asset: asset), after: nil)
             self.tail = scene?.next?[tail]?.randomElement()
         }
+    }
+
+    func loopVideo(_ asset: AVURLAsset) {
+        videoLoop = AVPlayerLooper(player: video, templateItem: AVPlayerItem(asset: asset))
     }
 
     func pause() {
@@ -124,7 +128,7 @@ final class PlaybackSession {
             }
             guard let asset = assets[choice.path] else { return false }
             if choice.next == nil {
-                deck.videoLoop = AVPlayerLooper(player: deck.video, templateItem: AVPlayerItem(asset: asset))
+                deck.loopVideo(asset)
             } else {
                 deck.clips = assets
                 deck.tail = [choice.path, choice.alternateEntry].compactMap { $0 }.randomElement()
@@ -260,6 +264,20 @@ final class PlaybackSession {
         applyPreferences()
     }
 
+    #if !os(macOS)
+    private(set) var activatedAudio = false
+
+    func suspendForAudioCheck() -> Bool {
+        let resumeOnExit = phase == .playing || phase == .preparing
+        pause()
+        return resumeOnExit
+    }
+
+    func restoreAfterAudioCheck(resumeOnExit: Bool) {
+        if resumeOnExit && phase == .paused { resume() }
+    }
+    #endif
+
     private func resume() {
         guard current.video.currentItem != nil else { phase = .preparing; return }
         #if !os(macOS)
@@ -271,6 +289,7 @@ final class PlaybackSession {
             try audioSession.setCategory(.playback, mode: .default)
             #endif
             try audioSession.setActive(true)
+            activatedAudio = true
         } catch {
             // An audio-route failure should not take down the video.
             NSLog("Ambiance audio session: %@", error.localizedDescription)
@@ -284,6 +303,7 @@ final class PlaybackSession {
                     let inactive = note.name == AVAudioSession.didBecomeInactiveNotification
                     if inactive || lost {
                         Task { @MainActor in
+                            if inactive { self?.activatedAudio = false }
                             #if os(tvOS)
                             if inactive || AVAudioSession.sharedInstance().currentRoute.outputs.isEmpty {
                                 self?.pause()
@@ -318,6 +338,7 @@ final class PlaybackSession {
         audioNotifications.removeAll()
         #if !os(macOS)
         if scene != nil { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+        activatedAudio = false
         #endif
         scene = nil
         phase = .idle

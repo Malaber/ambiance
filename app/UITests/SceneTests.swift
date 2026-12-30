@@ -8,9 +8,12 @@ final class SceneTests: XCTestCase {
         continueAfterFailure = false
         #if os(macOS)
         app.launchEnvironment["AMBIANCE_UI_TESTING"] = "1"
-        app.launchArguments = ["-ApplePersistenceIgnoreState", "YES", "-AppleLanguages", "(en)"]
+        app.launchArguments = ["--keep-player-controls", "-ApplePersistenceIgnoreState", "YES", "-AppleLanguages", "(en)"]
         #else
         app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)"]
+        #if os(iOS)
+        app.launchArguments.append("--keep-player-controls")
+        #endif
         #endif
         app.launch()
     }
@@ -35,11 +38,16 @@ final class SceneTests: XCTestCase {
 
     func testStarter() {
         activate("scene.northern-lake")
-        XCTAssertTrue(app.buttons["player.toggle"].waitForExistence(timeout: 12))
         #if os(tvOS)
         let toggle = app.buttons["player.toggle"]
-        XCTAssertGreaterThan(toggle.frame.midY, app.frame.maxY * 0.70)
+        let surface = app.buttons["player.surface"]
+        let visible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            toggle.exists || surface.exists
+        }, object: nil)
+        wait(for: [visible], timeout: 12)
+        if surface.exists { XCUIRemote.shared.press(.select) }
         XCTAssertTrue(toggle.wait(for: \.label, toEqual: "Pause", timeout: 5))
+        XCTAssertGreaterThan(toggle.frame.midY, app.frame.maxY * 0.70)
         XCUIRemote.shared.press(.playPause)
         XCTAssertTrue(toggle.wait(for: \.label, toEqual: "Play", timeout: 5))
         XCUIRemote.shared.press(.menu)
@@ -86,13 +94,39 @@ final class SceneTests: XCTestCase {
         activate("scene.northern-lake")
         let playPause = app.buttons["player.toggle"]
         XCTAssertTrue(playPause.waitForExistence(timeout: 12))
-        XCTAssertGreaterThan(app.frame.width, app.frame.height)
-        XCTAssertGreaterThan(playPause.frame.midY, app.frame.midY)
-        XCTAssertTrue(app.frame.contains(playPause.frame))
+        let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            let window = self.app.frame
+            let control = playPause.frame
+            return window.width > window.height && window.contains(control) && control.midY > window.midY
+        }, object: nil)
+        wait(for: [settled], timeout: 10)
         activate("player.toggle")
         activate("player.mute")
         XCTAssertEqual(app.buttons["player.mute"].label, "Unmute")
         activate("player.close")
+    }
+
+    func testAudioDiagnosticsReportsPlaybackAndRating() {
+        activate("gallery.settings")
+        activate("settings.audioDiagnostics")
+        activate("diagnostics.pcm")
+        let details = app.staticTexts["diagnostics.details"]
+        let advanced = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            details.exists && details.label.contains("PCM 2 ch") && details.label.contains("advanced")
+        }, object: nil)
+        wait(for: [advanced], timeout: 12)
+        let heard = app.buttons["diagnostics.heard"]
+        for _ in 0..<4 {
+            if heard.isHittable { break }
+            app.swipeUp()
+        }
+        activate("diagnostics.heard")
+        activate("diagnostics.results")
+        let summary = app.staticTexts["diagnostics.summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 5))
+        XCTAssertTrue(summary.label.contains("Default / PCM tone"))
+        XCTAssertTrue(summary.label.contains("Heard"))
+        XCTAssertTrue(app.buttons["diagnostics.copy"].exists)
     }
 
     func testSearchAndShuffleSettings() {
@@ -124,8 +158,8 @@ final class SceneTests: XCTestCase {
         activate(id)
         let play = app.buttons[id]
         let downloading = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Downloading"), object: play)
-        wait(for: [downloading], timeout: 2)
-        XCTAssertTrue(play.wait(for: \.label, toEqual: "Play Gentle Rain", timeout: 5))
+        wait(for: [downloading], timeout: 8)
+        XCTAssertTrue(play.wait(for: \.label, toEqual: "Play Gentle Rain", timeout: 20))
         XCTAssertFalse(app.buttons["player.close"].exists)
         activate(id)
         XCTAssertTrue(app.buttons["player.toggle"].waitForExistence(timeout: 12))

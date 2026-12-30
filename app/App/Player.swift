@@ -94,6 +94,9 @@ struct Player: View {
         .onChange(of: voiceOver) { reveal() }
         .onChange(of: focus) { if visible { activity += 1 } }
         .task(id: activity) {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--keep-player-controls") { return }
+            #endif
             guard session.isFullScreen, visible, session.phase == .playing, !voiceOver else { return }
             do { try await Task.sleep(for: .seconds(3)) } catch { return }
             visible = false
