@@ -51,7 +51,7 @@ def build(c, platform="all"):
 
 
 @task(pre=[generate])
-def ui(c, platform="tvOS", destination=None):
+def ui(c, platform="tvOS", destination=None, only_testing=None, skip_testing=None):
     target = destination or {
         "tvOS": "platform=tvOS Simulator,name=Apple TV 4K (3rd generation),OS=27.0",
         "iOS": "platform=iOS Simulator,name=iPhone Duo,OS=27.1",
@@ -59,7 +59,9 @@ def ui(c, platform="tvOS", destination=None):
     }[platform]
     signing = (["CODE_SIGN_IDENTITY=-", "CODE_SIGN_ENTITLEMENTS=", "CODE_SIGN_STYLE=Manual"]
                if platform == "macOS" else ["CODE_SIGNING_ALLOWED=NO"])
-    xcode(platform, target, *signing, "-parallel-testing-enabled", "NO", "test")
+    selection = [f"-{flag}:{test}" for flag, test in
+                 (("only-testing", only_testing), ("skip-testing", skip_testing)) if test]
+    xcode(platform, target, *signing, "-parallel-testing-enabled", "NO", *selection, "test")
 
 
 @task

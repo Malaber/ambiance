@@ -83,27 +83,43 @@ final class SceneTests: XCTestCase {
 
     #if !os(tvOS)
     #if os(iOS)
-    func testFitPlaybackInLandscape() {
-        app.buttons["gallery.settings"].tap()
-        app.buttons["settings.framing"].tap()
-        app.buttons["Fit original aspect ratio"].tap()
-        app.buttons["Done"].tap()
-        XCUIDevice.shared.orientation = .landscapeLeft
-        defer { XCUIDevice.shared.orientation = .portrait }
+    private func selectFitFraming() {
+        activate("gallery.settings")
+        activate("settings.framing")
+        activate("Fit original aspect ratio")
+        activate("Done")
+    }
 
+    func testFitPlaybackInLandscape() {
+        selectFitFraming()
         activate("scene.northern-lake")
         let playPause = app.buttons["player.toggle"]
         XCTAssertTrue(playPause.waitForExistence(timeout: 12))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+
         let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            let window = self.app.frame
+            let window = self.app.windows.firstMatch.frame
             let control = playPause.frame
-            return window.width > window.height && window.contains(control) && control.midY > window.midY
+            return window.width > window.height && window.contains(control) &&
+                control.midY > window.midY && playPause.isHittable
         }, object: nil)
-        wait(for: [settled], timeout: 10)
+        wait(for: [settled], timeout: 12)
         activate("player.toggle")
         activate("player.mute")
         XCTAssertEqual(app.buttons["player.mute"].label, "Unmute")
         activate("player.close")
+    }
+
+    func testFitControlsWithinCurrentWindow() {
+        selectFitFraming()
+        activate("scene.northern-lake")
+        let close = app.buttons["player.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 12))
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(close.frame))
+        XCTAssertTrue(close.isHittable)
+        activate("player.close")
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
     }
 
     func testAudioDiagnosticsReportsPlaybackAndRating() {

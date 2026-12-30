@@ -96,7 +96,8 @@ def check(work, preflight):
         with receipt.open("x") as stream:
             json.dump({"release": manifest, "group": group_id}, stream)
         for platform in PLATFORMS:
-            print(f"Deliver {platform} via Transporter: {ipa(work, platform)}")
+            archive = work / platform / "Ambiance.xcarchive"
+            print(f"Distribute {platform} with Xcode TestFlight Internal Only: {archive}")
         return True
 
     if json.loads(receipt.read_text()) != {"release": manifest, "group": group_id}:
@@ -132,7 +133,7 @@ def check(work, preflight):
             states = ", ".join(sorted({item["state"]["state"] for item in deliveries}))
             status = f"upload recorded ({states}), inspect delivery in App Store Connect"
         else:
-            status = f"no upload visible, confirm Transporter delivery history before sending {ipa(work, platform)}"
+            status = f"no upload visible, confirm Xcode delivery history before distributing the original archive"
         print(f"{platform}: {status}")
         ready &= available
     return ready

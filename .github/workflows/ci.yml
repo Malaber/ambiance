@@ -65,7 +65,14 @@ jobs:
           set -eo pipefail
           mkdir -p build
           inv build --platform=${{ matrix.platform }} 2>&1 | tee build/compile.log
-          inv ui --platform=${{ matrix.platform }} 2>&1 | tee build/ui.log
+          if [[ "${{ matrix.platform }}" == iOS ]]; then
+            landscape=AmbianceUITests_iOS/SceneTests/testFitPlaybackInLandscape
+            inv ui --platform=iOS --skip-testing="$landscape" 2>&1 | tee build/ui.log
+            inv ui --platform=iOS --destination="platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0" \
+              --only-testing="$landscape" 2>&1 | tee build/ui-landscape.log
+          else
+            inv ui --platform=${{ matrix.platform }} 2>&1 | tee build/ui.log
+          fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:

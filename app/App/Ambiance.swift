@@ -7,7 +7,10 @@ struct AmbianceApp: App {
         #if os(macOS)
         Window("Ambiance", id: "gallery") {
             Root().frame(minWidth: 480, minHeight: 360)
-        }.defaultSize(width: 1120, height: 720)
+        }
+        .defaultSize(width: 1120, height: 720)
+        .defaultLaunchBehavior(.presented)
+        .restorationBehavior(.disabled)
         #else
         WindowGroup { Root() }
         #endif

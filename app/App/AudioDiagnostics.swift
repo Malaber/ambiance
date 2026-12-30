@@ -38,7 +38,6 @@ private final class AudioCheck {
     private(set) var details = "Choose a test."
     private(set) var activeRoute = ""
     private(set) var videoLayer: AVPlayerLayer?
-    private(set) var restorationError: String?
     private var results = [Key: Result]()
     private var task: Task<Void, Never>?
     private var player: AVPlayer?
@@ -96,7 +95,7 @@ private final class AudioCheck {
             } else if wasActive && resume {
                 try audio.setActive(true)
             }
-        } catch { restorationError = "Session restore: \(errorCode(error))" }
+        } catch { NSLog("Ambiance audio diagnostics session restore: %@", errorCode(error)) }
         activated = false
         sceneSession.restoreAfterAudioCheck(resumeOnExit: resume && resumeScene)
     }
