@@ -77,8 +77,13 @@ struct Player: View {
                         Label("Return to player", systemImage: "arrow.up.left.and.arrow.down.right")
                             .labelStyle(.iconOnly).padding(10)
                             .background(.regularMaterial, in: Circle())
+                            .contentShape(Circle())
                     }
+                    #if os(macOS)
+                    .buttonStyle(.plain)
+                    #endif
                     .accessibilityIdentifier("player.expand")
+                    .zIndex(1)
                     .position(x: video.maxX - 29, y: video.maxY - 29)
                 }
             }

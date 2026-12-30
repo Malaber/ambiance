@@ -235,6 +235,7 @@ struct Gallery: View {
                             .padding(12)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .contentShape(Rectangle())
             }
             #if os(tvOS)
             .buttonStyle(.card)

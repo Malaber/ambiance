@@ -6,6 +6,9 @@ struct VideoSurface: NSViewRepresentable {
     let layers: [AVPlayerLayer]
 
     final class Surface: NSView {
+        // Video is decorative. Let the SwiftUI controls and gallery receive mouse events.
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
         override func layout() {
             super.layout()
             CATransaction.begin()

@@ -176,8 +176,8 @@ final class SceneTests: XCTestCase {
         let id = "scene.gentle-rain"
         activate(id)
         let play = app.buttons[id]
-        let downloading = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Downloading"), object: play)
-        wait(for: [downloading], timeout: 8)
+        XCTAssertTrue(play.wait(for: \.isEnabled, toEqual: false, timeout: 8),
+                      "The scene button must reject duplicate clicks while downloading")
         XCTAssertTrue(play.wait(for: \.label, toEqual: "Play Gentle Rain", timeout: 20))
         XCTAssertFalse(app.buttons["player.close"].exists)
         activate(id)
