@@ -35,13 +35,25 @@ jobs:
           name: coverage
           path: build/coverage
   native:
-    name: Native (${{ matrix.platform }})
+    name: Native (${{ matrix.name }})
     runs-on: xcode-27
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        platform: [tvOS, iOS, macOS]
+        include:
+          - platform: tvOS
+            name: tvOS
+            suite: full
+          - platform: iOS
+            name: iOS
+            suite: duo
+          - platform: iOS
+            name: iOS landscape
+            suite: landscape
+          - platform: macOS
+            name: macOS
+            suite: full
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
     steps:
@@ -65,18 +77,23 @@ jobs:
           set -eo pipefail
           mkdir -p build
           inv build --platform=${{ matrix.platform }} 2>&1 | tee build/compile.log
-          if [[ "${{ matrix.platform }}" == iOS ]]; then
-            landscape=AmbianceUITests_iOS/SceneTests/testFitPlaybackInLandscape
-            inv ui --platform=iOS --skip-testing="$landscape" 2>&1 | tee build/ui.log
-            inv ui --platform=iOS --destination="platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0" \
-              --only-testing="$landscape" 2>&1 | tee build/ui-landscape.log
-          else
-            inv ui --platform=${{ matrix.platform }} 2>&1 | tee build/ui.log
-          fi
+          landscape=AmbianceUITests_iOS/SceneTests/testFitPlaybackInLandscape
+          case "${{ matrix.suite }}" in
+            duo)
+              inv ui --platform=iOS --skip-testing="$landscape" 2>&1 | tee build/ui.log
+              ;;
+            landscape)
+              inv ui --platform=iOS --destination="platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0" \
+                --only-testing="$landscape" 2>&1 | tee build/ui.log
+              ;;
+            full)
+              inv ui --platform=${{ matrix.platform }} 2>&1 | tee build/ui.log
+              ;;
+          esac
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: native-${{ matrix.platform }}
+          name: native-${{ matrix.name }}
           retention-days: 7
           path: |
             build/*.log

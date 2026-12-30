@@ -25,11 +25,11 @@ final class SceneTests: XCTestCase {
         #endif
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         #if os(iOS)
         app.terminate()
         #endif
-        super.tearDown()
+        try await super.tearDown()
     }
 
     private func activate(_ id: String) {
