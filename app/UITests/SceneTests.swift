@@ -6,7 +6,11 @@ final class SceneTests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
-        #if !os(tvOS)
+        #if os(tvOS)
+        if name.contains("testStarter") {
+            app.launchEnvironment["AMBIANCE_KEEP_PLAYER_CONTROLS"] = "1"
+        }
+        #else
         app.launchEnvironment["AMBIANCE_KEEP_PLAYER_CONTROLS"] = "1"
         #endif
         #if os(macOS)
@@ -19,6 +23,13 @@ final class SceneTests: XCTestCase {
         #if os(macOS)
         XCTAssertTrue(app.windows["Ambiance"].waitForExistence(timeout: 12), app.debugDescription)
         #endif
+    }
+
+    override func tearDown() {
+        #if os(iOS)
+        app.terminate()
+        #endif
+        super.tearDown()
     }
 
     private func activate(_ id: String) {
@@ -43,12 +54,7 @@ final class SceneTests: XCTestCase {
         activate("scene.northern-lake")
         #if os(tvOS)
         let toggle = app.buttons["player.toggle"]
-        let surface = app.buttons["player.surface"]
-        let visible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            toggle.exists || surface.exists
-        }, object: nil)
-        wait(for: [visible], timeout: 12)
-        if surface.exists { XCUIRemote.shared.press(.select) }
+        XCTAssertTrue(toggle.waitForExistence(timeout: 12))
         XCTAssertTrue(toggle.wait(for: \.label, toEqual: "Pause", timeout: 5))
         XCTAssertGreaterThan(toggle.frame.midY, app.frame.maxY * 0.70)
         XCUIRemote.shared.press(.playPause)
@@ -59,6 +65,8 @@ final class SceneTests: XCTestCase {
         activate("player.mute")
         activate("player.browse")
         activate("player.expand")
+        let preview = app.buttons["player.expand"]
+        XCTAssertTrue(preview.waitForNonExistence(timeout: 5), app.debugDescription)
         activate("player.close")
         #endif
         XCTAssertTrue(app.buttons["player.close"].waitForNonExistence(timeout: 5))

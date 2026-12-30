@@ -39,9 +39,12 @@ struct Player: View {
                 }
                 .frame(width: video.width, height: video.height)
                 .clipShape(RoundedRectangle(cornerRadius: fullScreen ? 0 : 16))
-                .position(x: video.midX, y: video.midY)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+                .overlay(alignment: .bottomTrailing) {
+                    if !fullScreen { expandButton.padding(7) }
+                }
+                .position(x: video.midX, y: video.midY)
                 if fullScreen {
                     if visible {
                         Color.clear.frame(width: regions.controls.width, height: regions.controls.height)
@@ -69,22 +72,6 @@ struct Player: View {
                             .accessibilityAction(named: "Show controls", reveal)
                         #endif
                     }
-                } else {
-                    Button {
-                        session.isFullScreen = true
-                        reveal()
-                    } label: {
-                        Label("Return to player", systemImage: "arrow.up.left.and.arrow.down.right")
-                            .labelStyle(.iconOnly).padding(10)
-                            .background(.regularMaterial, in: Circle())
-                            .contentShape(Circle())
-                    }
-                    #if os(macOS)
-                    .buttonStyle(.plain)
-                    #endif
-                    .accessibilityIdentifier("player.expand")
-                    .zIndex(1)
-                    .position(x: video.maxX - 29, y: video.maxY - 29)
                 }
             }
         }
@@ -122,8 +109,25 @@ struct Player: View {
                 window.toggleFullScreen(nil)
             } else { session.close() }
         }
-        .focusable().focusEffectDisabled()
+        .focusable(session.isFullScreen).focusEffectDisabled()
         #endif
+    }
+
+    private var expandButton: some View {
+        Button {
+            session.isFullScreen = true
+            reveal()
+        } label: {
+            Label("Return to player", systemImage: "arrow.up.left.and.arrow.down.right")
+                .labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+                .background(.regularMaterial, in: Circle())
+                .contentShape(Rectangle())
+        }
+        #if !os(tvOS)
+        .buttonStyle(.plain)
+        #endif
+        .accessibilityIdentifier("player.expand")
     }
 
     private func layout(_ geo: GeometryProxy) -> (video: CGRect, controls: CGRect) {
