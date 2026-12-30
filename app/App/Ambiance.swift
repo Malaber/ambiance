@@ -10,7 +10,6 @@ struct AmbianceApp: App {
         }
         .defaultSize(width: 1120, height: 720)
         .defaultLaunchBehavior(.presented)
-        .restorationBehavior(.disabled)
         #else
         WindowGroup { Root() }
         #endif

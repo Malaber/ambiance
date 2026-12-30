@@ -6,16 +6,19 @@ final class SceneTests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+        #if !os(tvOS)
+        app.launchEnvironment["AMBIANCE_KEEP_PLAYER_CONTROLS"] = "1"
+        #endif
         #if os(macOS)
         app.launchEnvironment["AMBIANCE_UI_TESTING"] = "1"
-        app.launchArguments = ["--keep-player-controls", "-ApplePersistenceIgnoreState", "YES", "-AppleLanguages", "(en)"]
+        app.launchArguments = ["-ApplePersistenceIgnoreState", "YES", "-AppleLanguages", "(en)"]
         #else
         app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)"]
-        #if os(iOS)
-        app.launchArguments.append("--keep-player-controls")
-        #endif
         #endif
         app.launch()
+        #if os(macOS)
+        XCTAssertTrue(app.windows["Ambiance"].waitForExistence(timeout: 12), app.debugDescription)
+        #endif
     }
 
     private func activate(_ id: String) {
