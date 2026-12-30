@@ -41,8 +41,8 @@ struct Player: View {
                 .clipShape(RoundedRectangle(cornerRadius: fullScreen ? 0 : 16))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                .overlay(alignment: .bottomTrailing) {
-                    if !fullScreen { expandButton.padding(7) }
+                .overlay {
+                    if !fullScreen { expandButton }
                 }
                 .position(x: video.midX, y: video.midY)
                 if fullScreen {
@@ -118,15 +118,19 @@ struct Player: View {
             session.isFullScreen = true
             reveal()
         } label: {
-            Label("Return to player", systemImage: "arrow.up.left.and.arrow.down.right")
-                .labelStyle(.iconOnly)
-                .frame(width: 44, height: 44)
-                .background(.regularMaterial, in: Circle())
+            Color.clear
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .frame(width: 44, height: 44)
+                        .background(.regularMaterial, in: Circle())
+                        .padding(7)
+                }
                 .contentShape(Rectangle())
         }
         #if !os(tvOS)
         .buttonStyle(.plain)
         #endif
+        .accessibilityLabel("Return to player")
         .accessibilityIdentifier("player.expand")
     }
 
