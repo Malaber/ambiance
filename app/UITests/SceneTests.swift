@@ -104,13 +104,16 @@ final class SceneTests: XCTestCase {
         let diagnostics = app.buttons["settings.audioDiagnostics"]
         XCTAssertTrue(diagnostics.wait(for: \.hasFocus, toEqual: true, timeout: 8), app.debugDescription)
         XCTAssertEqual(diagnostics.label, "Audiodiagnose")
-        remote.press(.down)
-        XCTAssertTrue(app.buttons["settings.shuffle"].wait(for: \.hasFocus, toEqual: true, timeout: 8))
-        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        screenshot.name = "German Settings focused row"
-        screenshot.lifetime = .keepAlways
-        add(screenshot)
-        remote.press(.up)
+        let rowIDs = ["audioDiagnostics", "shuffle", "interval", "awake", "framing", "mute", "done"]
+        for (index, id) in rowIDs.enumerated() {
+            if index > 0 { remote.press(.down) }
+            XCTAssertTrue(app.buttons["settings.\(id)"].wait(for: \.hasFocus, toEqual: true, timeout: 8))
+            let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            screenshot.name = "German Settings focused row - \(id)"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+        }
+        for _ in rowIDs.dropFirst() { remote.press(.up) }
         XCTAssertTrue(diagnostics.wait(for: \.hasFocus, toEqual: true, timeout: 8))
         remote.press(.select)
         XCTAssertTrue(app.buttons["diagnostics.pcm"].waitForExistence(timeout: 8))

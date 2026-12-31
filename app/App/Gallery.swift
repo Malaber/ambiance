@@ -209,24 +209,43 @@ struct Gallery: View {
 
     private func settingsRow(_ title: LocalizedStringKey, value: LocalizedStringKey? = nil,
                              id: String, action: @escaping () -> Void) -> some View {
-        let highlighted = settingsFocus == id
-        return Button(action: action) {
+        Button(action: action) {
+            SettingsRowLabel(title: title, value: value)
+        }
+        .buttonStyle(SettingsRowStyle())
+        .focusEffectDisabled()
+        .focused($settingsFocus, equals: id)
+        .accessibilityIdentifier("settings.\(id)")
+    }
+
+    private struct SettingsRowLabel: View {
+        @Environment(\.isFocused) private var highlighted
+        let title: LocalizedStringKey
+        let value: LocalizedStringKey?
+
+        var body: some View {
             HStack {
                 Text(title)
                 Spacer()
                 if let value { Text(value) }
             }
-            .foregroundStyle(highlighted ? Color.black : Color.white)
+            .foregroundStyle(.white)
             .padding(.horizontal, 28)
             .padding(.vertical, 16)
-            .background(highlighted ? Color.white : Color.white.opacity(0.13),
+            .background(highlighted ? Color(red: 0.12, green: 0.30, blue: 0.32) : Color.white.opacity(0.13),
                         in: RoundedRectangle(cornerRadius: 16))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .strokeBorder(highlighted ? Color.mint : Color.clear, lineWidth: 3)
+            }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .focusEffectDisabled()
-        .focused($settingsFocus, equals: id)
-        .accessibilityIdentifier("settings.\(id)")
+    }
+
+    private struct SettingsRowStyle: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+        }
     }
     #else
     private var settingsForm: some View {
