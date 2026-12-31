@@ -18,6 +18,9 @@ struct Gallery: View {
     @State private var removing: AmbienceScene?
     @FocusState private var focused: String?
     #if os(tvOS)
+    @FocusState private var diagnosticsFocused: Bool
+    #endif
+    #if os(tvOS)
     private let width = 560.0
     private let spacing = 52.0
     #else
@@ -47,11 +50,13 @@ struct Gallery: View {
                     Label("Ambiance", systemImage: "moon.stars.fill")
                         .font(.largeTitle.bold()).foregroundStyle(.white, .mint)
                     Spacer()
-                    Button { settings = true } label: {
-                        Label("Settings", systemImage: "gearshape")
-                    }
-                    .accessibilityIdentifier("gallery.settings")
+                    #if !os(tvOS)
+                    settingsButton
+                    #endif
                 }
+                #if os(tvOS)
+                settingsButton
+                #endif
                 TextField("Search scenes", text: $query)
                     #if !os(tvOS)
                     .textFieldStyle(.roundedBorder)
@@ -98,7 +103,11 @@ struct Gallery: View {
         #endif
         .background(LinearGradient(colors: [Color(red: 0.075, green: 0.13, blue: 0.19), .black],
                                    startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea())
-        .sheet(isPresented: $settings) { settingsPanel }
+        .sheet(isPresented: $settings, onDismiss: {
+            #if os(tvOS)
+            focused = "settings"
+            #endif
+        }) { settingsPanel }
         .confirmationDialog("Remove download?", isPresented: Binding(get: { removing != nil }, set: {
             if !$0 { removing = nil }
         }), presenting: removing) { scene in
@@ -128,9 +137,20 @@ struct Gallery: View {
         .accessibilityIdentifier("gallery.\(id)")
     }
 
+    private var settingsButton: some View {
+        Button { settings = true } label: {
+            Label("Settings", systemImage: "gearshape")
+        }
+        .focused($focused, equals: "settings")
+        .accessibilityIdentifier("gallery.settings")
+    }
+
     private var settingsPanel: some View {
         NavigationStack {
             Form {
+                #if os(tvOS)
+                diagnosticsLink
+                #endif
                 Section {
                     Toggle("Shuffle downloaded scenes", isOn: Binding(
                         get: { session.shuffle }, set: { store.preferences.shuffleEnabled = $0 }
@@ -164,9 +184,8 @@ struct Gallery: View {
                         get: { store.preferences.muted }, set: { store.preferences.muted = $0 }
                     ))
                     .accessibilityIdentifier("settings.mute")
-                    #if !os(macOS)
-                    NavigationLink("Audio diagnostics") { AudioDiagnostics(session: session) }
-                        .accessibilityIdentifier("settings.audioDiagnostics")
+                    #if os(iOS)
+                    diagnosticsLink
                     #endif
                     #if os(tvOS)
                     let outputs = AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portName)
@@ -177,9 +196,22 @@ struct Gallery: View {
                 }
                 Button("Done") { settings = false }
             }
+            #if os(tvOS)
+            .defaultFocus($diagnosticsFocused, true)
+            #endif
             .navigationTitle("Settings")
         }
     }
+
+    #if !os(macOS)
+    private var diagnosticsLink: some View {
+        NavigationLink("Audio diagnostics") { AudioDiagnostics(session: session) }
+            #if os(tvOS)
+            .focused($diagnosticsFocused)
+            #endif
+            .accessibilityIdentifier("settings.audioDiagnostics")
+    }
+    #endif
 
     @ViewBuilder private func downloadBadge(_ scene: AmbienceScene, state: MediaState) -> some View {
         switch state.transfer {

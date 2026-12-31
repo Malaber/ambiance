@@ -78,6 +78,27 @@ final class SceneTests: XCTestCase {
     }
 
     #if os(tvOS)
+    func testRemoteOpensSettingsAndAudioDiagnostics() {
+        let remote = XCUIRemote.shared
+        let starter = app.buttons["scene.northern-lake"]
+        XCTAssertTrue(starter.wait(for: \.hasFocus, toEqual: true, timeout: 12))
+        let settings = app.buttons["gallery.settings"]
+        for _ in 0..<8 {
+            if settings.exists && settings.hasFocus { break }
+            remote.press(.up)
+        }
+        XCTAssertTrue(settings.hasFocus)
+        remote.press(.select)
+        let diagnostics = app.buttons["settings.audioDiagnostics"]
+        XCTAssertTrue(diagnostics.wait(for: \.hasFocus, toEqual: true, timeout: 8))
+        remote.press(.select)
+        XCTAssertTrue(app.buttons["diagnostics.pcm"].waitForExistence(timeout: 8))
+        remote.press(.menu)
+        XCTAssertTrue(diagnostics.waitForExistence(timeout: 8))
+        remote.press(.menu)
+        XCTAssertTrue(settings.wait(for: \.hasFocus, toEqual: true, timeout: 8))
+    }
+
     func testVideoKeepsMovingWithControlsHidden() async throws {
         activate("scene.northern-lake")
         let surface = app.buttons["player.surface"]
