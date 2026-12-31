@@ -18,7 +18,7 @@ struct Gallery: View {
     @State private var removing: AmbienceScene?
     @FocusState private var focused: String?
     #if os(tvOS)
-    @FocusState private var diagnosticsFocused: Bool
+    @FocusState private var settingsFocus: String?
     @State private var showingDiagnostics = false
     #endif
     #if os(tvOS)
@@ -55,15 +55,18 @@ struct Gallery: View {
                     settingsButton
                     #endif
                 }
-                #if os(tvOS)
-                settingsButton
-                #endif
-                TextField("Search scenes", text: $query)
-                    #if !os(tvOS)
-                    .textFieldStyle(.roundedBorder)
+                HStack {
+                    TextField("Search scenes", text: $query)
+                        #if !os(tvOS)
+                        .textFieldStyle(.roundedBorder)
+                        #endif
+                        .frame(maxWidth: width * 1.5)
+                        .focused($focused, equals: "search")
+                        .accessibilityIdentifier("gallery.search")
+                    #if os(tvOS)
+                    settingsButton
                     #endif
-                    .frame(maxWidth: width * 1.5)
-                    .accessibilityIdentifier("gallery.search")
+                }
                 HStack {
                     filterMenu("Subject", selection: $subject,
                                values: Set(store.scenes.flatMap { $0.subjects ?? [] }), id: "subject")
@@ -104,11 +107,14 @@ struct Gallery: View {
         #endif
         .background(LinearGradient(colors: [Color(red: 0.075, green: 0.13, blue: 0.19), .black],
                                    startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea())
-        .sheet(isPresented: $settings, onDismiss: {
-            #if os(tvOS)
+        #if os(tvOS)
+        .fullScreenCover(isPresented: $settings, onDismiss: {
+            showingDiagnostics = false
             focused = "settings"
-            #endif
         }) { settingsPanel }
+        #else
+        .sheet(isPresented: $settings) { settingsPanel }
+        #endif
         .confirmationDialog("Remove download?", isPresented: Binding(get: { removing != nil }, set: {
             if !$0 { removing = nil }
         }), presenting: removing) { scene in
@@ -148,25 +154,81 @@ struct Gallery: View {
 
     private var settingsPanel: some View {
         NavigationStack {
-            VStack(alignment: .leading) {
-                #if os(tvOS)
-                Button("Audio diagnostics") { showingDiagnostics = true }
-                    .focused($diagnosticsFocused)
-                    .accessibilityIdentifier("settings.audioDiagnostics")
-                    .padding(.horizontal, 48)
-                #endif
-                settingsForm
-            }
             #if os(tvOS)
-            .defaultFocus($diagnosticsFocused, true)
-            .navigationDestination(isPresented: $showingDiagnostics) {
-                AudioDiagnostics(session: session)
-            }
+            tvSettings
+                .navigationDestination(isPresented: $showingDiagnostics) {
+                    AudioDiagnostics(session: session)
+                }
+                .navigationTitle("Settings")
+            #else
+            settingsForm.navigationTitle("Settings")
             #endif
-            .navigationTitle("Settings")
         }
     }
 
+    #if os(tvOS)
+    private var tvSettings: some View {
+        let intervals = [1, 3, 5, 10]
+        let current = store.preferences.shuffleInterval
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portName)
+        return ScrollView {
+            VStack(spacing: 12) {
+                settingsRow("Audio diagnostics", id: "audioDiagnostics") { showingDiagnostics = true }
+                settingsRow("Shuffle downloaded scenes", value: session.shuffle ? "On" : "Off", id: "shuffle") {
+                    session.toggleShuffle()
+                }
+                settingsRow("Change scene every", value: current == 1 ? "1 minute" :
+                    current == 3 ? "3 minutes" : current == 5 ? "5 minutes" : "10 minutes", id: "interval") {
+                    let index = intervals.firstIndex(of: current) ?? 0
+                    store.preferences.shuffleMinutes = intervals[(index + 1) % intervals.count]
+                }
+                settingsRow("Keep screen awake", value: store.preferences.keepAwake ? "On" : "Off", id: "awake") {
+                    store.preferences.keepAwake.toggle()
+                }
+                settingsRow("Video framing", value: store.preferences.fill ? "Fill screen" :
+                    "Fit original aspect ratio", id: "framing") {
+                    store.preferences.fill.toggle()
+                }
+                settingsRow("Mute scene audio", value: store.preferences.muted ? "On" : "Off", id: "mute") {
+                    store.preferences.muted.toggle()
+                }
+                if !outputs.isEmpty {
+                    LabeledContent("Audio output", value: outputs.joined(separator: ", "))
+                        .padding(.horizontal, 28)
+                }
+                settingsRow("Done", id: "done") { settings = false }
+            }
+            .padding(32)
+            .frame(maxWidth: 1050)
+            .frame(maxWidth: .infinity)
+        }
+        .background(.black)
+        .defaultFocus($settingsFocus, "audioDiagnostics")
+        .onExitCommand { settings = false }
+    }
+
+    private func settingsRow(_ title: LocalizedStringKey, value: LocalizedStringKey? = nil,
+                             id: String, action: @escaping () -> Void) -> some View {
+        let highlighted = settingsFocus == id
+        return Button(action: action) {
+            HStack {
+                Text(title)
+                Spacer()
+                if let value { Text(value) }
+            }
+            .foregroundStyle(highlighted ? Color.black : Color.white)
+            .padding(.horizontal, 28)
+            .padding(.vertical, 16)
+            .background(highlighted ? Color.white : Color.white.opacity(0.13),
+                        in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .focused($settingsFocus, equals: id)
+        .accessibilityIdentifier("settings.\(id)")
+    }
+    #else
     private var settingsForm: some View {
         Form {
             Section {
@@ -215,6 +277,8 @@ struct Gallery: View {
             Button("Done") { settings = false }
         }
     }
+
+    #endif
 
     #if os(iOS)
     private var diagnosticsLink: some View {

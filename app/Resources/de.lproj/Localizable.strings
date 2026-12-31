@@ -87,3 +87,22 @@
 "Video framing" = "Bildformat";
 "Fill screen" = "Bildschirm füllen";
 "Fit original aspect ratio" = "Original-Seitenverhältnis";
+
+"Audio diagnostics" = "Audiodiagnose";
+"Play one test at a time, then mark what you heard. The output follows your system settings." = "Spiele jeweils einen Test ab und markiere, was du gehört hast. Die Audioausgabe richtet sich nach deinen Systemeinstellungen.";
+"Playback mode" = "Wiedergabemodus";
+"Default" = "Standard";
+"Movie playback" = "Filmwiedergabe";
+"PCM tone · AVAudioPlayer" = "PCM-Ton · AVAudioPlayer";
+"PCM tone · AVPlayer" = "PCM-Ton · AVPlayer";
+"Video · embedded stereo AAC" = "Video · eingebetteter AAC-Stereoton";
+"Video + separate PCM tone" = "Video + separater PCM-Ton";
+"Fjord · embedded AAC directly" = "Fjord · eingebetteter AAC-Ton direkt";
+"Fjord · scene loop and mute setting" = "Fjord · Szenenschleife und Stummschaltung";
+"Heard" = "Gehört";
+"Not heard" = "Nicht gehört";
+"Stop" = "Stopp";
+"Hide results" = "Ergebnisse ausblenden";
+"Show results" = "Ergebnisse anzeigen";
+"Copy results" = "Ergebnisse kopieren";
+"Photograph this screen to share your results. Scroll for more tests." = "Fotografiere diesen Bildschirm, um deine Ergebnisse zu teilen. Scrolle für weitere Tests.";

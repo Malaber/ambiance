@@ -3,6 +3,46 @@ import AVFoundation
 import SwiftUI
 
 @MainActor
+private final class PlayerGain {
+    private let player: AVPlayer
+    private var envelope = SceneGain()
+    private var weight: Float = 0
+    private var task: Task<Void, Never>?
+
+    init(_ player: AVPlayer) { self.player = player }
+
+    func update(weight: Float, audible: Bool) {
+        self.weight = weight
+        let now = ProcessInfo.processInfo.systemUptime
+        let previous = envelope.target
+        envelope.retarget(audible: audible, at: now)
+        sample()
+        guard previous != envelope.target else { return }
+        task?.cancel()
+        task = Task { [weak self] in
+            while !Task.isCancelled {
+                guard self?.sample() == true else { return }
+                do { try await Task.sleep(for: .milliseconds(16)) } catch { return }
+            }
+        }
+    }
+
+    @discardableResult
+    private func sample() -> Bool {
+        let value = envelope.value(at: ProcessInfo.processInfo.systemUptime)
+        player.volume = weight * value
+        return value != envelope.target
+    }
+
+    func reset() {
+        task?.cancel()
+        task = nil
+        envelope = SceneGain()
+        player.volume = 0
+    }
+}
+
+@MainActor
 final class PlaybackDeck {
     let layer = AVPlayerLayer()
     let video = AVQueuePlayer()
@@ -15,6 +55,24 @@ final class PlaybackDeck {
     var currentObservation: NSKeyValueObservation?
     var readyObservation: NSKeyValueObservation?
     var soundTask: Task<Void, Never>?
+    private lazy var videoGain = PlayerGain(video)
+    private lazy var bedGain = PlayerGain(audio)
+    private var scenePlaying = false
+
+    func setSceneGain(weight: Float, muted: Bool) {
+        videoGain.update(weight: weight, audible: scenePlaying && !muted)
+        bedGain.update(weight: weight, audible: scenePlaying && audioLoop != nil && !muted)
+    }
+
+    func startScene(weight: Float, muted: Bool) {
+        scenePlaying = true
+        setSceneGain(weight: weight, muted: muted)
+        play()
+    }
+
+    func startBedIfPlaying() {
+        if scenePlaying { audio.play() }
+    }
 
     init() {
         layer.player = video
@@ -35,6 +93,9 @@ final class PlaybackDeck {
     func pause() {
         video.pause()
         audio.pause()
+        scenePlaying = false
+        videoGain.reset()
+        bedGain.reset()
     }
 
     func play() {
@@ -151,7 +212,7 @@ final class PlaybackSession {
                           !Task.isCancelled, let deck, deck.scene == choice else { return }
                     deck.audioLoop = AVPlayerLooper(player: deck.audio, templateItem: AVPlayerItem(url: url))
                     self.applyPreferences()
-                    if self.phase == .playing && deck === self.current { deck.audio.play() }
+                    deck.startBedIfPlaying()
                 }
             }
             applyPreferences()
@@ -199,7 +260,7 @@ final class PlaybackSession {
         let outgoing = current
         outgoing.layer.zPosition = 0
         incoming.layer.zPosition = 1
-        incoming.play()
+        incoming.startScene(weight: 0, muted: store.preferences.muted)
         for _ in 0..<50 {
             if incoming.layer.isReadyForDisplay && incoming.video.currentItem?.status == .readyToPlay { break }
             try await Task.sleep(for: .milliseconds(100))
@@ -242,10 +303,7 @@ final class PlaybackSession {
         let p = store.preferences
         for deck in decks {
             let volume = deck === current ? 1 - blend : blend
-            deck.video.volume = volume
-            deck.audio.volume = volume
-            deck.video.isMuted = p.muted
-            deck.audio.isMuted = p.muted
+            deck.setSceneGain(weight: volume, muted: p.muted)
             deck.video.preventsDisplaySleepDuringVideoPlayback = p.keepAwake && phase == .playing && deck === current
             deck.layer.videoGravity = p.fill ? .resizeAspectFill : .resizeAspect
         }
@@ -320,7 +378,7 @@ final class PlaybackSession {
         phase = .playing
         store.preferences.lastPlayed = scene?.id
         applyPreferences()
-        current.play()
+        current.startScene(weight: 1 - blend, muted: store.preferences.muted)
         scheduleShuffle()
     }
 

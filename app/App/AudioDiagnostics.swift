@@ -291,7 +291,7 @@ struct AudioDiagnostics: View {
                 Text("Play one test at a time, then mark what you heard. The output follows your system settings.")
                 Text(check.activeRoute).font(.footnote).foregroundStyle(.secondary)
                 Picker("Playback mode", selection: $check.mode) {
-                    ForEach(AudioCheck.Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(AudioCheck.Mode.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("diagnostics.mode")
@@ -299,7 +299,7 @@ struct AudioDiagnostics: View {
                 .onChange(of: check.mode) { check.changeMode() }
                 ForEach(AudioCheck.Probe.allCases) { probe in
                     Button { check.play(probe) } label: {
-                        Label(probe.title, systemImage: check.selected == probe && check.running ? "waveform" : "play.fill")
+                        Label(LocalizedStringKey(probe.title), systemImage: check.selected == probe && check.running ? "waveform" : "play.fill")
                     }
                     .accessibilityIdentifier("diagnostics.\(probe.rawValue)")
                 }
@@ -314,7 +314,7 @@ struct AudioDiagnostics: View {
                     Button("Stop") { check.stop() }.disabled(!check.running)
                 }
                 .disabled(check.selected == nil)
-                Button(showResults ? "Hide results" : "Show results") { showResults.toggle() }
+                Button(showResults ? LocalizedStringKey("Hide results") : LocalizedStringKey("Show results")) { showResults.toggle() }
                     .accessibilityIdentifier("diagnostics.results")
                 if showResults { results }
             }.padding()

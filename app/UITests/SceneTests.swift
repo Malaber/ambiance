@@ -19,6 +19,11 @@ final class SceneTests: XCTestCase {
         #else
         app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)"]
         #endif
+        #if os(tvOS)
+        if name.contains("testRemoteOpensSettingsAndAudioDiagnostics") {
+            app.launchArguments = ["--ui-testing", "-AppleLanguages", "(de)"]
+        }
+        #endif
         app.launch()
         #if os(macOS)
         XCTAssertTrue(app.windows["Ambiance"].waitForExistence(timeout: 12), app.debugDescription)
@@ -82,15 +87,31 @@ final class SceneTests: XCTestCase {
         let remote = XCUIRemote.shared
         let starter = app.buttons["scene.northern-lake"]
         XCTAssertTrue(starter.wait(for: \.hasFocus, toEqual: true, timeout: 12))
-        let settings = app.buttons["gallery.settings"]
+        let search = app.textFields["gallery.search"]
         for _ in 0..<8 {
-            if settings.exists && settings.hasFocus { break }
+            if search.exists && search.hasFocus { break }
             remote.press(.up)
         }
-        XCTAssertTrue(settings.hasFocus)
+        XCTAssertTrue(search.hasFocus, app.debugDescription)
+        let settings = app.buttons["gallery.settings"]
+        remote.press(.right)
+        XCTAssertTrue(settings.wait(for: \.hasFocus, toEqual: true, timeout: 8))
+        remote.press(.left)
+        XCTAssertTrue(search.wait(for: \.hasFocus, toEqual: true, timeout: 8))
+        remote.press(.right)
+        XCTAssertTrue(settings.wait(for: \.hasFocus, toEqual: true, timeout: 8))
         remote.press(.select)
         let diagnostics = app.buttons["settings.audioDiagnostics"]
         XCTAssertTrue(diagnostics.wait(for: \.hasFocus, toEqual: true, timeout: 8), app.debugDescription)
+        XCTAssertEqual(diagnostics.label, "Audiodiagnose")
+        remote.press(.down)
+        XCTAssertTrue(app.buttons["settings.shuffle"].wait(for: \.hasFocus, toEqual: true, timeout: 8))
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "German Settings focused row"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        remote.press(.up)
+        XCTAssertTrue(diagnostics.wait(for: \.hasFocus, toEqual: true, timeout: 8))
         remote.press(.select)
         XCTAssertTrue(app.buttons["diagnostics.pcm"].waitForExistence(timeout: 8))
         remote.press(.menu)
