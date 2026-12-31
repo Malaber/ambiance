@@ -19,6 +19,7 @@ struct Gallery: View {
     @FocusState private var focused: String?
     #if os(tvOS)
     @FocusState private var diagnosticsFocused: Bool
+    @State private var showingDiagnostics = false
     #endif
     #if os(tvOS)
     private let width = 560.0
@@ -147,68 +148,77 @@ struct Gallery: View {
 
     private var settingsPanel: some View {
         NavigationStack {
-            Form {
+            VStack(alignment: .leading) {
                 #if os(tvOS)
-                diagnosticsLink
+                Button("Audio diagnostics") { showingDiagnostics = true }
+                    .focused($diagnosticsFocused)
+                    .accessibilityIdentifier("settings.audioDiagnostics")
+                    .padding(.horizontal, 48)
                 #endif
-                Section {
-                    Toggle("Shuffle downloaded scenes", isOn: Binding(
-                        get: { session.shuffle }, set: { store.preferences.shuffleEnabled = $0 }
-                    ))
-                    .accessibilityIdentifier("settings.shuffle")
-                    Picker("Change scene every", selection: Binding(
-                        get: { store.preferences.shuffleInterval }, set: { store.preferences.shuffleMinutes = $0 }
-                    )) {
-                        Text("1 minute").tag(1)
-                        Text("3 minutes").tag(3)
-                        Text("5 minutes").tag(5)
-                        Text("10 minutes").tag(10)
-                    }
-                    .accessibilityIdentifier("settings.interval")
-                } footer: {
-                    Text("Download at least two scenes to shuffle them.")
-                }
-                Toggle("Keep screen awake", isOn: Binding(
-                    get: { store.preferences.keepAwake }, set: { store.preferences.keepAwake = $0 }
-                ))
-                .accessibilityIdentifier("awake")
-                Picker("Video framing", selection: Binding(
-                    get: { store.preferences.fill }, set: { store.preferences.fill = $0 }
-                )) {
-                    Text("Fill screen").tag(true)
-                    Text("Fit original aspect ratio").tag(false)
-                }
-                .accessibilityIdentifier("settings.framing")
-                Section("Audio") {
-                    Toggle("Mute scene audio", isOn: Binding(
-                        get: { store.preferences.muted }, set: { store.preferences.muted = $0 }
-                    ))
-                    .accessibilityIdentifier("settings.mute")
-                    #if os(iOS)
-                    diagnosticsLink
-                    #endif
-                    #if os(tvOS)
-                    let outputs = AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portName)
-                    if !outputs.isEmpty {
-                        LabeledContent("Audio output", value: outputs.joined(separator: ", "))
-                    }
-                    #endif
-                }
-                Button("Done") { settings = false }
+                settingsForm
             }
             #if os(tvOS)
             .defaultFocus($diagnosticsFocused, true)
+            .navigationDestination(isPresented: $showingDiagnostics) {
+                AudioDiagnostics(session: session)
+            }
             #endif
             .navigationTitle("Settings")
         }
     }
 
-    #if !os(macOS)
+    private var settingsForm: some View {
+        Form {
+            Section {
+                Toggle("Shuffle downloaded scenes", isOn: Binding(
+                    get: { session.shuffle }, set: { store.preferences.shuffleEnabled = $0 }
+                ))
+                .accessibilityIdentifier("settings.shuffle")
+                Picker("Change scene every", selection: Binding(
+                    get: { store.preferences.shuffleInterval }, set: { store.preferences.shuffleMinutes = $0 }
+                )) {
+                    Text("1 minute").tag(1)
+                    Text("3 minutes").tag(3)
+                    Text("5 minutes").tag(5)
+                    Text("10 minutes").tag(10)
+                }
+                .accessibilityIdentifier("settings.interval")
+            } footer: {
+                Text("Download at least two scenes to shuffle them.")
+            }
+            Toggle("Keep screen awake", isOn: Binding(
+                get: { store.preferences.keepAwake }, set: { store.preferences.keepAwake = $0 }
+            ))
+            .accessibilityIdentifier("awake")
+            Picker("Video framing", selection: Binding(
+                get: { store.preferences.fill }, set: { store.preferences.fill = $0 }
+            )) {
+                Text("Fill screen").tag(true)
+                Text("Fit original aspect ratio").tag(false)
+            }
+            .accessibilityIdentifier("settings.framing")
+            Section("Audio") {
+                Toggle("Mute scene audio", isOn: Binding(
+                    get: { store.preferences.muted }, set: { store.preferences.muted = $0 }
+                ))
+                .accessibilityIdentifier("settings.mute")
+                #if os(iOS)
+                diagnosticsLink
+                #endif
+                #if os(tvOS)
+                let outputs = AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portName)
+                if !outputs.isEmpty {
+                    LabeledContent("Audio output", value: outputs.joined(separator: ", "))
+                }
+                #endif
+            }
+            Button("Done") { settings = false }
+        }
+    }
+
+    #if os(iOS)
     private var diagnosticsLink: some View {
         NavigationLink("Audio diagnostics") { AudioDiagnostics(session: session) }
-            #if os(tvOS)
-            .focused($diagnosticsFocused)
-            #endif
             .accessibilityIdentifier("settings.audioDiagnostics")
     }
     #endif

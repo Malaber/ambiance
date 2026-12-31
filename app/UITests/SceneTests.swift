@@ -90,7 +90,7 @@ final class SceneTests: XCTestCase {
         XCTAssertTrue(settings.hasFocus)
         remote.press(.select)
         let diagnostics = app.buttons["settings.audioDiagnostics"]
-        XCTAssertTrue(diagnostics.wait(for: \.hasFocus, toEqual: true, timeout: 8))
+        XCTAssertTrue(diagnostics.wait(for: \.hasFocus, toEqual: true, timeout: 8), app.debugDescription)
         remote.press(.select)
         XCTAssertTrue(app.buttons["diagnostics.pcm"].waitForExistence(timeout: 8))
         remote.press(.menu)

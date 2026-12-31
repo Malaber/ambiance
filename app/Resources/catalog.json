@@ -616,5 +616,47 @@
       "Night"
     ],
     "origin": "Rendered"
+  },
+  {
+    "id": "two-cups-in-the-rain",
+    "category": "rain",
+    "title": "Two Cups in the Rain",
+    "detail": "Internal preview",
+    "poster": "two-cups-in-the-rain.jpg",
+    "path": "Scenes/two-cups-in-the-rain/loop.mp4",
+    "pack": "AmbianceReviewTwoCupsintheRain",
+    "duration": 60.0,
+    "bytes": 22439325,
+    "credits": "Picture · Original generated plates and animated composite. Audio · Rain against the window by Cori Samuel, worldwide public domain.",
+    "subjects": [
+      "Rain",
+      "Cafés"
+    ],
+    "origin": "Rendered",
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Rain on glass.wav"
+    }
+  },
+  {
+    "id": "westminster-at-dusk",
+    "category": "rain",
+    "title": "Westminster at Dusk",
+    "detail": "Internal preview",
+    "poster": "westminster-at-dusk.jpg",
+    "path": "Scenes/westminster-at-dusk/loop.mp4",
+    "pack": "AmbianceReviewWestminsteratDusk",
+    "duration": 60.0,
+    "bytes": 26404805,
+    "credits": "Picture · Original generated plates and animated composite. Audio · Rain against the window by Cori Samuel, worldwide public domain.",
+    "subjects": [
+      "Rain",
+      "Cafés"
+    ],
+    "origin": "Rendered",
+    "audio": {
+      "pack": "AmbianceReviewNaturalSoundBeds",
+      "path": "Rain on glass.wav"
+    }
   }
 ]
