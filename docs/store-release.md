@@ -26,13 +26,13 @@ Generate the Xcode project with `.venv/bin/inv generate`. Run `bash scripts/stor
 
 ## Build 9 submission checklist
 
-The validated build 9 binaries are version 0.1.0. The iOS build ID is `036efa0a-dbde-4e03-ae8d-7e9525fa8f65` and the tvOS build ID is `53cc672e-e826-492e-9bee-e9a65d2c64a8`. The current storefront drafts use version 1.0. Align the drafts with the binary version before selecting the builds.
+The validated build 9 binaries are version 0.1.0. The iOS build ID is `036efa0a-dbde-4e03-ae8d-7e9525fa8f65` and the tvOS build ID is `53cc672e-e826-492e-9bee-e9a65d2c64a8`. The iOS and tvOS storefront drafts are both set to 0.1.0 with their corresponding build 9 selected.
 
 - Set the existing external group `extern` on both builds, complete the beta reviewer contact and TestFlight app information, and submit both for beta review.
 - Verify the custom domain and HTTPS. Set the support URL and the iOS privacy policy URL. Enter the full published policy in the tvOS Privacy Policy Text field. [Apple privacy fields](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/)
 - Upload the unmodified gallery captures in `Malaber/ambiance-site/assets`. The iPhone capture is 1206 × 2622, the iPad capture is 2064 × 2752, and the Apple TV capture is 3840 × 2160.
 - Confirm the release territories, free pricing, third-party content rights, public provider information, privacy answers, age rating and private review contact under a role authorized for those fields.
-- Select automatic release after approval once the listing and required disclosures are complete.
+- Keep both first-release drafts on manual release until the listing, required disclosures and distribution readiness of every required hosted pack are verified.
 
 ## Apple-hosted Background Assets
 
@@ -42,5 +42,5 @@ Inventory the video and separate audio pack identifiers from the catalog inside 
 
 - **Internal TestFlight.** Apple's latest processed pack version is automatically used for internal testing. A successful internal download is evidence for that version on the tested device.
 - **External TestFlight.** After submitting both binaries for beta review, separately submit every required pack version for external beta review. Verify every version is Ready for Testing before treating the catalog as externally testable. [Apple external asset pack review](https://developer.apple.com/help/app-store-connect/test-a-beta-version/test-apple-hosted-asset-packs/)
-- **App Store.** Submit the required pack versions for separate App Review with the first app version. Apple permits up to ten packs per submission. Plan the app-version submission and any additional pack submissions together, and verify every pack required by the launch catalog can be distributed before enabling automatic release. If the launch catalog must be reduced to the packs that can ship, prepare a new paired build and repeat the catalog, screenshot and review checks. Check Ready for Distribution for every required version after approval. [Apple production asset pack review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-apple-hosted-asset-packs/)
+- **App Store.** Submit the required pack versions for separate App Review with the first app version. Apple permits up to ten packs per submission. Plan the app-version submission and any additional pack submissions together, and verify every pack required by the launch catalog can be distributed before releasing either platform. If the launch catalog must be reduced to the packs that can ship, prepare a new paired build and repeat the catalog, screenshot and review checks. Check Ready for Distribution for every required version after approval. [Apple production asset pack review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-apple-hosted-asset-packs/)
 - **External download smoke test.** After approval, use the existing external group on a physical iPhone and Apple TV. Start with a scene and its separate sound bed that have never been downloaded on those test devices, such as Two Cups in the Rain. Play it from the gallery after download and confirm picture and sound. Repeat offline and record the device, app build, scene and pack versions. Use the existing tester accounts.
