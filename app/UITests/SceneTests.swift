@@ -55,6 +55,15 @@ final class SceneTests: XCTestCase {
         #endif
     }
 
+    func testStoreScreenshot() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["AMBIANCE_STORE_SCREENSHOTS"] == "1")
+        XCTAssertTrue(app.buttons["scene.northern-lake"].waitForExistence(timeout: 20))
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "Store gallery"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
     func testStarter() {
         activate("scene.northern-lake")
         #if os(tvOS)
