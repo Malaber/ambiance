@@ -376,7 +376,9 @@ struct Gallery: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(LocalizedStringKey(scene.title)).font(.title2.bold())
-                    Text(LocalizedStringKey(scene.detail)).foregroundStyle(.secondary)
+                    if !scene.detail.isEmpty {
+                        Text(LocalizedStringKey(scene.detail)).foregroundStyle(.secondary)
+                    }
                     if let credits = scene.credits {
                         Text(credits).font(.footnote).foregroundStyle(.secondary)
                     }

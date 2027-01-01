@@ -59,7 +59,7 @@ def write(path, data):
 
 
 previous = {s["id"]: s for s in json.loads((dest/"catalog.json").read_text())}
-review_packs = [s for s in previous.values() if s.get("detail") == "Internal preview"]
+review_packs = [s for s in previous.values() if s.get("pack", "").startswith("AmbianceReview")]
 for row in sorted(yaml.safe_load((root/"scenes.yml").read_text()), key=lambda r: r["order"]):
     item = {key: row[key] for key in ("id", "category", "title", "detail", "poster")}
     name = item["id"]
