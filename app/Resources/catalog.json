@@ -42,7 +42,7 @@
     "pack": "AmbianceReviewAlaskanAurora",
     "duration": 60,
     "bytes": 6425527,
-    "credits": "Video · NASA Scientific Visualization Studio · US public domain",
+    "credits": "Video · NASA Scientific Visualization Studio / Mike Toillion",
     "subjects": [
       "Aurora",
       "Night"
@@ -232,23 +232,6 @@
     "origin": "Captured"
   },
   {
-    "id": "earth-daylight-pass",
-    "category": "night",
-    "title": "Earth Daylight Pass",
-    "detail": "Internal preview",
-    "poster": "earth-daylight-pass.jpg",
-    "path": "Earth-Daylight-Pass-4K-Loop.mp4",
-    "pack": "AmbianceReviewEarthDaylightPass",
-    "duration": 60,
-    "bytes": 26953531,
-    "credits": "Video · NOAA National Environmental Satellite, Data, and Information Service · US public domain",
-    "subjects": [
-      "Space",
-      "Clouds"
-    ],
-    "origin": "Captured"
-  },
-  {
     "id": "ember-hearth",
     "category": "fire",
     "title": "Ember Hearth",
@@ -385,24 +368,6 @@
     "origin": "Rendered"
   },
   {
-    "id": "kilauea-night-lava",
-    "category": "fire",
-    "title": "Kilauea Night Lava",
-    "detail": "Internal preview",
-    "poster": "kilauea-night-lava.jpg",
-    "path": "Kilauea-Night-Lava-4K-Loop.mp4",
-    "pack": "AmbianceReviewKilaueaNightLava",
-    "duration": 60,
-    "bytes": 160211387,
-    "credits": "Video · U.S. Geological Survey / Hawaiian Volcano Observatory · US public domain",
-    "subjects": [
-      "Fire",
-      "Volcanoes",
-      "Night"
-    ],
-    "origin": "Captured"
-  },
-  {
     "id": "moon-phases",
     "category": "night",
     "title": "Moon Phases",
@@ -412,7 +377,7 @@
     "pack": "AmbianceReviewMoonPhases",
     "duration": 60,
     "bytes": 12209630,
-    "credits": "Video · NASA Scientific Visualization Studio / Ernie Wright · US public domain",
+    "credits": "Video · NASA Scientific Visualization Studio / Ernie Wright",
     "subjects": [
       "Space",
       "Moon",
